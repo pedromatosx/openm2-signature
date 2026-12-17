@@ -15,16 +15,14 @@ export function orbit(poster,asset,reduce){
     container.append(layer)
   }
   const small=matchMedia('(max-width: 820px)').matches
-  canvas.width=small?1000:1440
+  canvas.width=1440
   canvas.height=canvas.width*.8
   end.alt=''
   end.decoding='async'
   const saver=Boolean(navigator.connection?.saveData)
   const packs=new Map(),raw=new Map(),ready=new Map(),pending=new Set()
-  const previews=new Map()
   const forward=small?7:11,back=small?3:5
   let pos=0,dir=1,visible=poster,painted=0,loading=0,scheduled=0,started=false,topReady=false
-  let lastMix=0,quality=false
   canvas.dataset.frame='0'
   function show(layer,index){
     if(visible!==layer){
@@ -42,33 +40,8 @@ export function orbit(poster,asset,reduce){
     scheduled=0
     if(!pos || reduce.matches){show(poster,0);return}
     if(pos===last && topReady){show(end,last);return}
-    let lo=Math.floor(pos),hi=Math.ceil(pos)
-    let frames=ready
-    if(!ready.has(lo)||!ready.has(hi)){
-      frames=previews
-      lo=Math.min(142,Math.max(1,1+3*Math.floor((pos-1)/3)))
-      hi=Math.min(142,lo+3)
-    }
-    const mix=hi===lo?0:Math.max(0,(pos-lo)/(hi-lo))
-    if(frames.has(lo) && frames.has(hi)){
-      if(painted===pos && mix===lastMix && quality===(frames===ready))return
-      quality=frames===ready
-      // Add the two premultiplied layers, preserving transparency at the silhouette.
-      ctx.clearRect(0,0,canvas.width,canvas.height)
-      ctx.globalAlpha=1-mix
-      ctx.drawImage(frames.get(lo),0,0,canvas.width,canvas.height)
-      ctx.globalCompositeOperation='lighter'
-      ctx.globalAlpha=mix
-      ctx.drawImage(frames.get(hi),0,0,canvas.width,canvas.height)
-      ctx.globalCompositeOperation='source-over'
-      ctx.globalAlpha=1
-      lastMix=mix
-      show(canvas,pos)
-      return
-    }
-    // When a download is late, retain the last painted pose until a nearer one exists.
+    // Always draw one native pose. Never upscale a proxy or crossfade two silhouettes.
     let best=painted
-    for(const k of previews.keys())if(Math.abs(k-pos)<Math.abs(best-pos))best=k
     for(const k of ready.keys())if(Math.abs(k-pos)<Math.abs(best-pos))best=k
     if(topReady && last-pos<Math.abs(best-pos))best=last
     if(pos<Math.abs(best-pos))best=0
@@ -77,26 +50,41 @@ export function orbit(poster,asset,reduce){
     else if(best===last)show(end,last)
     else{
       ctx.clearRect(0,0,canvas.width,canvas.height)
-      ctx.drawImage(ready.get(best)||previews.get(best),0,0,canvas.width,canvas.height)
+      ctx.drawImage(ready.get(best),0,0,canvas.width,canvas.height)
       show(canvas,best)
     }
   }
-  function parse(bytes,store=raw){
-    const view=new DataView(bytes)
-    for(let i=0;i<bytes.byteLength;){
-      const k=view.getUint8(i),size=view.getUint32(i+1,true)
-      i+=5
-      if(k<=0 || k>=last || !size || i+size>bytes.byteLength)throw Error('Invalid orbit data')
-      store.set(k,new Blob([new Uint8Array(bytes,i,size)],{type:'image/webp'}))
-      i+=size
-    }
+  async function receive(res){
+    if(!res.ok)throw Error(res.status)
+    const reader=res.body?.getReader()
+    let tail=new Uint8Array()
+    do{
+      const {value,done}=reader?await reader.read():{value:new Uint8Array(await res.arrayBuffer()),done:false}
+      if(done)break
+      const bytes=new Uint8Array(tail.length+value.length)
+      bytes.set(tail)
+      bytes.set(value,tail.length)
+      const view=new DataView(bytes.buffer)
+      let i=0
+      while(i+5<=bytes.length){
+        const k=view.getUint8(i),size=view.getUint32(i+1,true)
+        if(!k||k>=last||!size||size>2000000)throw Error('Invalid orbit data')
+        if(i+5+size>bytes.length)break
+        i+=5
+        raw.set(k,new Blob([bytes.subarray(i,i+size)],{type:'image/webp'}))
+        i+=size
+      }
+      tail=bytes.slice(i)
+      if(i)pump()
+    }while(reader)
+    if(tail.length)throw Error('Truncated orbit data')
   }
   function load(key){
     packs.set(key,'loading')
     loading++
-    fetch(asset('orbita/hd-'+key+'.bin'),{priority:key===0?'auto':'low'})
-      .then(res=>{if(!res.ok)throw Error(res.status);return res.arrayBuffer()})
-      .then(bytes=>{parse(bytes);packs.set(key,'ready')})
+    fetch(asset('orbita/native-'+key+'.bin'),{priority:key===0?'high':'low'})
+      .then(receive)
+      .then(()=>packs.set(key,'ready'))
       .catch(()=>packs.set(key,'failed'))
       .finally(()=>{loading--;pump()})
   }
@@ -128,7 +116,7 @@ export function orbit(poster,asset,reduce){
     const order=[0,region]
     if(!saver)for(let i=1;i<12;i++)order.push(region+dir*i,region-dir*i)
     for(const id of order){
-      if(loading>=3)break
+      if(loading>=3 || (id && packs.get(0)==='loading'))break
       if(id>=0 && id<=12 && !packs.has(id))load(id)
     }
     const first=Math.round(pos)
@@ -137,9 +125,12 @@ export function orbit(poster,asset,reduce){
       near.push(first+dir*i)
       if(i<=back)near.push(first-dir*i)
     }
-    // Include nearby coarse poses when the corresponding run hasn't arrived.
-    if(!raw.has(first) && first>0 && first<last){
-      near.push(run*Math.round(pos/run),run*Math.ceil(pos/run),run*Math.floor(pos/run))
+    // Keep adjacent full-resolution key poses ready while the local run streams.
+    if(!raw.has(first)){
+      for(const stride of [6,12]){
+        const anchor=1+stride*Math.floor((first-1)/stride)
+        near.push(anchor,anchor+stride,anchor+stride*2,anchor-stride)
+      }
     }
     for(const [k,image] of ready)if(!near.includes(k)){
       image.close?.()
@@ -150,25 +141,6 @@ export function orbit(poster,asset,reduce){
       if(raw.has(k) && !ready.has(k) && !pending.has(k))decode(k)
     }
   }
-  async function preview(){
-    if(reduce.matches || !window.createImageBitmap)return
-    try{
-      const response=await fetch(asset('motion.bin'),{priority:'high'})
-      if(!response.ok)return
-      const tiny=new Map()
-      parse(await response.arrayBuffer(),tiny)
-      const entries=[...tiny]
-      async function worker(){
-        while(entries.length && !reduce.matches){
-          const [k,blob]=entries.shift()
-          previews.set(k,await createImageBitmap(blob))
-          queue()
-        }
-      }
-      await Promise.all([worker(),worker(),worker()])
-    }catch{/* The full-resolution path works independently. */}
-  }
-  preview()
   function start(){
     if(started || reduce.matches || document.hidden)return
     started=true
@@ -180,7 +152,7 @@ export function orbit(poster,asset,reduce){
   function warm(){
     if(!saver && !reduce.matches)start()
   }
-  setTimeout(warm,160)
+  warm()
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){warm();pump()}})
   reduce.addEventListener('change',()=>{
     if(reduce.matches){
@@ -188,9 +160,8 @@ export function orbit(poster,asset,reduce){
       ready.clear()
     }else{warm();pump()}
   })
-  return (progress,settled)=>{
-    let next=progress*last
-    if(settled)next=Math.round(next)
+  return progress=>{
+    const next=Math.round(progress*last)
     if(next===pos)return
     dir=next>pos?1:-1
     pos=next

@@ -13,7 +13,7 @@ const pictures={
   controle:['lcd/cycle3.png','Atalho A+C com a sequência Preset e Cenas no visor'],
   biblioteca:['cards/catalogo.png','Escolha de modelos de amplificador no Studio'],
   equalizacao:['equalizador-1920x1080.png','Controles do bloco EQ no Studio'],
-  presets:['editor-1920x1080.png','Bancos de presets na barra lateral do Studio']
+  presets:['studio-fx2.png','Bancos de presets na barra lateral do Studio']
 }
 const base=import.meta.env.BASE_URL
 export function illustrate(root,key){

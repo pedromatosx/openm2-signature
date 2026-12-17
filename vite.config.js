@@ -5,17 +5,23 @@ import { readFileSync } from 'node:fs'
 // Keep the original Blender WebPs byte-for-byte, grouped to reduce round trips.
 function orbitPacks(){
   const files=new Map()
-  for(let group=0;group<=12;group++){
+  // Stream the first pass in travel order, then fill the gaps by region.
+  const groups=Array.from({length:13},()=>[])
+  for(let i=1;i<144;i++){
+    const group=i%6===1?0:1+Math.floor((i-1)/12)
+    groups[group].push(i)
+  }
+  groups[0].sort((a,b)=>a%12-b%12 || a-b)
+  for(const [group,indices] of groups.entries()){
     const chunks=[]
-    for(let j=1;j<12;j++){
-      const i=group===0?j*12:(group-1)*12+j
+    for(const i of indices){
       const bytes=readFileSync(new URL('./frames/'+String(i).padStart(2,'0')+'.webp',import.meta.url))
       const header=Buffer.alloc(5)
       header.writeUInt8(i)
       header.writeUInt32LE(bytes.length,1)
       chunks.push(header,bytes)
     }
-    files.set('orbita/hd-'+group+'.bin',Buffer.concat(chunks))
+    files.set('orbita/native-'+group+'.bin',Buffer.concat(chunks))
   }
   return {
     name:'openm2-orbit',

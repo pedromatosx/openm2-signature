@@ -88,7 +88,7 @@ function update(time){
   const fade=reduced?1:ramp(p,.59,.84)
   const move=reduced?0:ramp(p,.20,.84)
   const lift=Math.sin(t*Math.PI)
-  renderFrame(t,settle)
+  renderFrame(t)
   pedal.style.transform='translate3d('+dx*move+'px,'+(dy*move-lift*h*.017)+'px,0) scale('+(1+(scale-1)*move+.038*lift)+')'
   intro.style.opacity=1-title
   intro.style.transform='translateY('+title*54+'px)'
@@ -155,16 +155,17 @@ all('[data-feature]').forEach(btn=>{
 })
 all('[data-open]').forEach(btn=>btn.onclick=()=>$('[data-feature="'+btn.dataset.open+'"]').click())
 const studioViews=[
- ['editor','Editor.','Veja as seis cenas e a cadeia do preset com o delay Warm selecionado.'],
- ['serie','Delay.','Selecione DLY para ajustar as repetições.'],
- ['equalizador','Equalização.','Acompanhe a curva do Guitar EQ 1 enquanto ajusta cada frequência.']
+ ['studio-fx2.png','Editor.','Veja as seis cenas do preset e os controles do Skreamer em FX2.'],
+ ['studio-warm.png','Delay.','Ajuste o tempo, o volume e as repetições do delay Warm.'],
+ ['equalizador-1920x1080.png','Equalização.','Acompanhe a curva do Guitar EQ 1 enquanto ajusta cada frequência.']
 ]
 let current=0
 const photo=$('#studio-shot'), tabs=all('.gallery .tabs button')
 function showStudio(index){
   const [name,title,text]=studioViews[index]
   current=index
-  photo.src=asset(name+'-1920x1080.png')
+  photo.src=asset(name)
+  photo.classList.toggle('studio-window',index===0)
   photo.alt='OpenM2 Studio · '+title+' '+text
   $('.caption').innerHTML='<strong>'+title+'</strong> '+text
   tabs.forEach((e,i)=>e.setAttribute('aria-pressed',String(index===i)))
@@ -177,6 +178,7 @@ $('.next').onclick=()=>showStudio(current+1)
 showStudio(0)
 const zoom=$('.zoom-image'), scrollArea=$('.zoom-scroll')
 $('.screen').onclick=()=>{
+  $('img',zoom).classList.toggle('studio-window',current===0)
   $('img',zoom).src=photo.src
   $('img',zoom).alt=photo.alt
   zoom.classList.remove('zoomed')
