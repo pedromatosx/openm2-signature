@@ -2,8 +2,6 @@ const banks=[
   [['Multi','Detune','Bucket','Digital','Vibrato'],'Mix',[25,70],'Compare Multi e Detune. O primeiro sobrepõe vozes. O segundo desafina levemente a cópia da guitarra. Aumente Mix para ouvir mais do efeito.'],
   [['2-4-1-3','Pulso','Tercinas'],'Depth',[35,90],'Troque o padrão e acompanhe os acentos. Aumente Depth para aprofundar os cortes de volume.'],
   [['Série','Paralelo','Ping-pong'],'Feedback 1',[18,55],'Use fones e compare os ecos em paralelo com o ping-pong entre os lados. Aumente Feedback 1 para repetir mais vezes o primeiro eco.'],
-  [['Curto','Aberto','Cauda suspensa'],'Mix',[15,55],'Mude o tempo de queda do reverb com Decay. Aumente Mix e ouça a cauda preencher as pausas.'],
-  [['Pequena','Média','Grande'],'Mix',[15,55],'Compare o tamanho da sala em Size. Aumente Mix para aproximar o som das reflexões nas paredes.']
 ]
 const scenes=[
   ['Ambiente',760,58,40,'Deixe os ecos longos sustentarem a introdução.'],
@@ -38,7 +36,7 @@ export function player(host,sceneImage){
   const find=s=>box.querySelector(s)
   const play=find('.play'),dry=find('.dry'),variants=find('.variants')
   const cache=new Map()
-  let ctx,current,start,version=0,file,clean=false,media
+  let ctx,current,start,version=0,file,clean=false,media,reverb=false
   function stop(){
     version++
     ctx?.close()
@@ -58,15 +56,19 @@ export function player(host,sceneImage){
   }
   async function sync(){
     if(!ctx&&!media)return
-    const token=++version, key=clean?'dry':file, audio=ctx
+    const token=++version, key=clean?(reverb?'tail-dry':'dry'):file, audio=ctx
     play.textContent='Carregando…'
     try{
       if(media){
         const seconds=media.currentTime
+        // WebKit can stall play() when seeking a new source before playback starts.
+        media.muted=seconds>0
         media.src=import.meta.env.BASE_URL+'listen/'+key+'.mp3'
-        media.currentTime=seconds
         await media.play()
-        if(token===version)play.textContent='■ Parar'
+        if(token!==version)return
+        if(seconds>0)media.currentTime=seconds%media.duration
+        media.muted=false
+        play.textContent='■ Parar'
         return
       }
       if(!cache.has(key))cache.set(key,fetch(import.meta.env.BASE_URL+'listen/'+key+'.mp3')
@@ -81,11 +83,12 @@ export function player(host,sceneImage){
         current.gain.gain.cancelScheduledValues(now)
         current.gain.gain.setTargetAtTime(0,now,.009)
         current.source.stop(now+.06)
+        if(current.tail!==reverb)start=now-(now-start)%Math.min(buffer.duration,current.source.buffer.duration)
       }else start=now
       gain.gain.setValueAtTime(0,now)
       gain.gain.linearRampToValueAtTime(1,now+.035)
       source.start(now,(now-start)%buffer.duration)
-      current={source,gain}
+      current={source,gain,tail:reverb}
       play.textContent='■ Parar'
     }catch{
       if(token===version){stop();play.textContent='Tentar de novo'}
@@ -127,29 +130,44 @@ export function player(host,sceneImage){
     }).firstChild.click()
     return
   }
+  function reverbs(cloud){
+    const times=cloud?[26,75,190,300]:[10,80,300]
+    const sizes=[4,46,86]
+    const mixes=[15,cloud?49:55]
+    let decay=300,size=cloud?80:86,mix=mixes[1]
+    function row(label,labels,apply){
+      const buttons=choices(variants,labels,i=>{apply(i);update()})
+      buttons.setAttribute('role','group')
+      buttons.setAttribute('aria-label',label)
+      for(const btn of buttons.children)btn.setAttribute('aria-pressed',String(btn===buttons.lastChild))
+    }
+    function update(){
+      const original=cloud&&decay===190&&mix===49
+      const id=cloud?'cloud-'+decay+'-'+mix:'room-'+size+'-'+decay+'-'+mix
+      find('.hint').textContent='Ouça a pausa depois da guitarra. Troque o Decay para comparar quanto tempo o som permanece no ar.'
+      select(id,(cloud?'Cauda suspensa'+(original?' · Original':' · Variação'):'Room4 · Size '+size+'%')+' · Decay '+seconds(decay))
+    }
+    const seconds=v=>String(v/10).replace('.',',')+' s'
+    if(!cloud)row('Tamanho da sala',['Pequena','Média','Grande'],i=>size=sizes[i])
+    row('Decay',times.map(v=>'Decay '+seconds(v)),i=>decay=times[i])
+    row('Mix',mixes.map(v=>'Mix '+v+'%'),i=>mix=mixes[i])
+    update()
+  }
   return bank=>{
     variants.replaceChildren()
+    reverb=bank===3||bank===4
+    if(reverb)return reverbs(bank===3)
     const [labels,param,values,hint]=banks[bank]
     find('.hint').textContent=hint
     let mode=0,level=0
-    const update=()=>{
-      const suspended=bank===3 && mode===2
-      levels.lastChild.textContent=param+' '+(suspended?49:values[1])+'%'
-      find('.hint').textContent=suspended?'Ouça a cauda se prolongar entre os acordes. Compare o Mix original de 49% com uma versão mais discreta.':hint
-      if(suspended)return select(level?'suspensa':'suspensa-leve','Cauda suspensa · Decay 19 s · Size 80%')
-      select([bank,mode,level].join('-'),[
-      'Rate 33% · Depth 85%','129 BPM','465 ms + 349 ms',
-      'Decay '+['2,6','7,5','19'][mode]+' s','Size '+[4,46,86][mode]+'%'
+    const update=()=>select([bank,mode,level].join('-'),[
+      'Rate 33% · Depth 85%','129 BPM','465 ms + 349 ms'
     ][bank])
-    }
-    const modes=choices(variants,labels,i=>{
-      mode=i
-      if(bank===3 && mode===2)levels.lastChild.click()
-      else update()
-    })
+    const modes=choices(variants,labels,i=>{mode=i;update()})
     const levels=choices(variants,values.map(v=>param+' '+v+'%'),i=>{level=i;update()})
-    if(bank===3)modes.lastChild.click()
-    else modes.firstChild.click()
-    if(bank!==3)levels.firstChild.click()
+    for(const row of [modes,levels]){
+      for(const button of row.children)button.setAttribute('aria-pressed',String(button===row.firstChild))
+    }
+    update()
   }
 }

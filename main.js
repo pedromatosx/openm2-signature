@@ -88,7 +88,7 @@ function update(time){
   const fade=reduced?1:ramp(p,.59,.84)
   const move=reduced?0:ramp(p,.20,.84)
   const lift=Math.sin(t*Math.PI)
-  renderFrame(t)
+  renderFrame(t,time)
   pedal.style.transform='translate3d('+dx*move+'px,'+(dy*move-lift*h*.017)+'px,0) scale('+(1+(scale-1)*move+.038*lift)+')'
   intro.style.opacity=1-title
   intro.style.transform='translateY('+title*54+'px)'

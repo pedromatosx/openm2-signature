@@ -42,6 +42,7 @@
  .hint{font-size:15px}
  .meter{flex-basis:100%;margin-top:6px}
  .choices button{flex:auto}
+ .variants [aria-label="Decay"]:has(button:nth-child(4)) button{flex:1 1 45%}
  .effect-picker button,.variants .choices:first-child:has(button:nth-child(5)):not(:has(button:nth-child(6))) button{flex:1 1 29%}
  .effect-picker button{padding-inline:4px}
 }
