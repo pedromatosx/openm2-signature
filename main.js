@@ -122,7 +122,7 @@ const features={
  cores:['Sua cor no palco.','Compare o visor original com a Signature. Veja a cadeia na ordem do sinal e identifique cada efeito pelo nome. Escolha um dos oito temas ou crie uma cor nos ajustes globais.'],
  controle:['A+C escolhe os modos.','Aperte A e C juntos para escolher quais modos usar. Depois, segure C para alternar entre eles. Experimente deixar só Preset e Cenas para passar de uma música a outra e variar o som de cada trecho.'],
  biblioteca:['Explore o catálogo.','Escolha um bloco no Studio e procure o modelo que combina com o seu som.','O catálogo desta edição reúne 401 modelos. As opções variam conforme o bloco.'],
- equalizacao:['Ajuste o equilíbrio.','Selecione o bloco EQ e ajuste as frequências do preset.','Na pedaleira, o EQ global permite alternar entre dois ajustes, A e B.'],
+ equalizacao:['Dois bancos de EQ Global.','Prepare uma curva para tocar em casa e outra para o palco. Ao trocar de banco, você ajusta a saída da pedaleira sem editar cada preset.','No Studio, abra Dispositivo e escolha EQ Global. Dê o play aqui e compare os dois exemplos.'],
  presets:['198 posições para seus presets.','Organize seus sons em 66 bancos de três posições.','No Studio, selecione um banco e escolha A, B ou C para começar.']
 }
 const info=$('#detail'), box=$('#lightbox'), viewer=$('#viewer')
@@ -146,7 +146,7 @@ all('[data-feature]').forEach(btn=>{
     $('.detail-body > button').hidden=key==='sons'
     $('.detail-body > button').onclick=()=>{
       info.close()
-      if(app){showStudio(key==='equalizacao'?2:0);$('.gallery').scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'})}
+      if(app){showStudio(key==='equalizacao'?2:0,$('.illustration').dataset.bank);$('.gallery').scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'})}
       else showModel(['cenas','cores','controle'].includes(key)?2:1)
     }
     info.showModal()
@@ -157,14 +157,14 @@ all('[data-open]').forEach(btn=>btn.onclick=()=>$('[data-feature="'+btn.dataset.
 const studioViews=[
  ['studio-fx2.png','Editor.','Veja as seis cenas do preset e os controles do Skreamer em FX2.'],
  ['studio-warm.png','Delay.','Ajuste o tempo, o volume e as repetições do delay Warm.'],
- ['equalizador-1920x1080.png','Equalização.','Acompanhe a curva do Guitar EQ 1 enquanto ajusta cada frequência.']
+ ['eq-global-b.png','EQ Global.','Alterne entre os bancos A e B e compare as duas curvas sobre o espectro da guitarra.']
 ]
 let current=0
 const photo=$('#studio-shot'), tabs=all('.gallery .tabs button')
-function showStudio(index){
+function showStudio(index,bank){
   const [name,title,text]=studioViews[index]
   current=index
-  photo.src=asset(name)
+  photo.src=asset(index===2&&bank==='a'?'eq-global-a.png':name)
   photo.classList.toggle('studio-window',index===0)
   photo.alt='OpenM2 Studio · '+title+' '+text
   $('.caption').innerHTML='<strong>'+title+'</strong> '+text

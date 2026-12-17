@@ -1,5 +1,12 @@
+const chorus=[
+  ['Multi',54,100,'Ouça as vozes se movendo em velocidades diferentes. Passe para Detune e compare a largura dos acordes.'],
+  ['Detune',94,98,'Duas cópias com pequenas diferenças de afinação dão corpo à guitarra. Compare com a oscilação do Multi.'],
+  ['Bucket',44,100,'Repare no movimento lento e no brilho mais fechado. Passe para Digital para ouvir as notas com mais definição.'],
+  ['Digital',65,96,'O brilho e a modulação rápida destacam cada nota. Compare com o som mais escuro do Bucket.'],
+  ['Vibrato',85,52,'Ouça a afinação oscilar nas notas longas. Reduza o Mix para trazer a guitarra original de volta.']
+]
 const banks=[
-  [['Multi','Detune','Bucket','Digital','Vibrato'],'Mix',[25,70],'Compare Multi e Detune. O primeiro sobrepõe vozes. O segundo desafina levemente a cópia da guitarra. Aumente Mix para ouvir mais do efeito.'],
+  [chorus.map(c=>c[0]),'Mix',[35,85]],
   [['2-4-1-3','Pulso','Tercinas'],'Depth',[35,90],'Troque o padrão e acompanhe os acentos. Aumente Depth para aprofundar os cortes de volume.'],
   [['Série','Paralelo','Ping-pong'],'Feedback 1',[18,55],'Use fones e compare os ecos em paralelo com o ping-pong entre os lados. Aumente Feedback 1 para repetir mais vezes o primeiro eco.'],
 ]
@@ -28,7 +35,7 @@ export function choices(host,labels,choose){
 }
 
 // Both clips follow one loop clock. Fade the previous clip out only after decoding its successor.
-export function player(host,sceneImage){
+export function player(host,sceneImage,globalEq=false){
   const box=document.createElement('div')
   box.className='listen'
   host.prepend(box)
@@ -120,6 +127,18 @@ export function player(host,sceneImage){
     find('.values').textContent=text
     sync()
   }
+  if(globalEq){
+    find('small').lastChild.textContent='Prévia do EQ Global no Studio Signature'
+    choices(variants,['A · Casa','B · Palco'],i=>{
+      const bank=i?'b':'a'
+      host.dataset.bank=bank
+      select('eq-global-'+bank,i?'Banco B · Mais presença':'Banco A · Mais corpo')
+      find('.hint').textContent=i?'Com menos graves e mais médios, o ataque da palheta ganha destaque.':'Os graves reforçados dão peso à guitarra. Passe para B e ouça o ataque das notas.'
+      sceneImage.src=import.meta.env.BASE_URL+'eq-global-'+bank+'.png'
+      sceneImage.alt='EQ Global do Studio Signature com o banco '+bank.toUpperCase()+' em uso'
+    }).firstChild.click()
+    return
+  }
   if(sceneImage){
     choices(variants,scenes.map(([name],i)=>(i+1)+' · '+name),i=>{
       const [name,time,fb,mix,hint]=scenes[i]
@@ -133,8 +152,8 @@ export function player(host,sceneImage){
   function reverbs(cloud){
     const times=cloud?[26,75,190,300]:[10,80,300]
     const sizes=[4,46,86]
-    const mixes=[15,cloud?49:55]
-    let decay=300,size=cloud?80:86,mix=mixes[1]
+    const mixes=cloud?[15,49,74]:[15,55]
+    let decay=300,size=86,mix=mixes.at(-1)
     function row(label,labels,apply){
       const buttons=choices(variants,labels,i=>{apply(i);update()})
       buttons.setAttribute('role','group')
@@ -142,10 +161,9 @@ export function player(host,sceneImage){
       for(const btn of buttons.children)btn.setAttribute('aria-pressed',String(btn===buttons.lastChild))
     }
     function update(){
-      const original=cloud&&decay===190&&mix===49
-      const id=cloud?'cloud-'+decay+'-'+mix:'room-'+size+'-'+decay+'-'+mix
-      find('.hint').textContent='Ouça a pausa depois da guitarra. Troque o Decay para comparar quanto tempo o som permanece no ar.'
-      select(id,(cloud?'Cauda suspensa'+(original?' · Original':' · Variação'):'Room4 · Size '+size+'%')+' · Decay '+seconds(decay))
+      const id=cloud?'sustain-'+decay+'-'+mix:'room-'+size+'-'+decay+'-'+mix
+      find('.hint').textContent=cloud?'Quando a guitarra parar, ouça o acorde ficar no ar. Alterne entre 2,6 s e 30 s para comparar a cauda.':'Ouça a pausa depois da guitarra. Troque o Decay para comparar quanto tempo o som permanece no ar.'
+      select(id,(cloud?'Cauda suspensa · Variação':'Room4 · Size '+size+'%')+' · Decay '+seconds(decay))
     }
     const seconds=v=>String(v/10).replace('.',',')+' s'
     if(!cloud)row('Tamanho da sala',['Pequena','Média','Grande'],i=>size=sizes[i])
@@ -158,15 +176,21 @@ export function player(host,sceneImage){
     reverb=bank===3||bank===4
     if(reverb)return reverbs(bank===3)
     const [labels,param,values,hint]=banks[bank]
-    find('.hint').textContent=hint
-    let mode=0,level=0
-    const update=()=>select([bank,mode,level].join('-'),[
-      'Rate 33% · Depth 85%','129 BPM','465 ms + 349 ms'
-    ][bank])
+    let mode=0,level=bank===0?1:0
+    const update=()=>{
+      if(bank===0){
+        const [,rate,depth,guide]=chorus[mode]
+        find('.hint').textContent=guide
+        select('chorus-'+mode+'-'+values[level],'Rate '+rate+'% · Depth '+depth+'%')
+      }else{
+        find('.hint').textContent=hint
+        select([bank,mode,level].join('-'),bank===1?'129 BPM':'465 ms + 349 ms')
+      }
+    }
     const modes=choices(variants,labels,i=>{mode=i;update()})
     const levels=choices(variants,values.map(v=>param+' '+v+'%'),i=>{level=i;update()})
     for(const row of [modes,levels]){
-      for(const button of row.children)button.setAttribute('aria-pressed',String(button===row.firstChild))
+      for(const button of row.children)button.setAttribute('aria-pressed',String(button===row.children[row===modes?mode:level]))
     }
     update()
   }

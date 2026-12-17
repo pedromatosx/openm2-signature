@@ -12,7 +12,7 @@ const pictures={
   cores:['cards/tema3.png','Tela principal no tema violeta'],
   controle:['lcd/cycle3.png','Atalho A+C com a sequência Preset e Cenas no visor'],
   biblioteca:['cards/catalogo.png','Escolha de modelos de amplificador no Studio'],
-  equalizacao:['equalizador-1920x1080.png','Controles do bloco EQ no Studio'],
+  equalizacao:['eq-global-a.png','EQ Global do Studio Signature com o banco A em uso'],
   presets:['studio-fx2.png','Bancos de presets na barra lateral do Studio']
 }
 const base=import.meta.env.BASE_URL
@@ -40,6 +40,10 @@ export function illustrate(root,key){
       host.prepend(row)
       host.append(note)
       row.firstChild.click()
+    }
+    if(key==='equalizacao'){
+      player(host,image,true)
+      return
     }
     if(key==='cenas'){
       player(host,image)
