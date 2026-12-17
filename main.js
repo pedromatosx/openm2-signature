@@ -112,12 +112,15 @@ new ResizeObserver(measure).observe(stage)
 measure()
 document.fonts.ready.then(measure)
 
+import { illustrate } from './details.js'
+import './details.css'
+
 const features={
- cenas:['Seis cenas por preset.','Use uma cena para a base e outra para o solo. Mude o volume, ligue efeitos e escolha quais parâmetros variam em cada cena.','Na demonstração, selecione de 1 a 6 para acompanhar a cena ativa no visor.'],
- cadeia:['A ordem é sua.','O sinal percorre doze blocos em série. Escolha a posição do drive, da modulação, do delay e do reverb.','Clique em PARA para abrir a cadeia. Gire o controle com a roda do mouse para percorrer os blocos.'],
- sons:['64 timbres em cinco efeitos.','Explore 16 variações de Multi Chorus e 16 de Pattern Trem. O DIG e o BigSky trazem 12 cada. O Room4 completa o conjunto com oito ambientes.','Escolha um timbre de partida e ajuste os parâmetros para cada cena.'],
- cores:['Uma cor para cada cena.','Escolha uma das oito cores da interface ou crie um tom personalizado nos ajustes globais.','Em Cenas, use Nome e cor para identificar cada variação. Na demonstração, alterne entre as cenas e acompanhe a mudança no visor.'],
- controle:['A+C escolhe os modos.','Pressione A e C juntos para mudar a sequência. Use os três modos ou escolha uma dupla entre Preset, Cenas e Stomp.','Depois, segure C para passar ao próximo modo da sequência. Na demonstração, use A+C e mantenha o footswitch C pressionado.'],
+ cenas:['Um preset. Seis cenas.','Dê o play e passe de Ambiente para Base. O delay DIG continua ligado. O que muda é a duração, a quantidade e o volume dos ecos.'],
+ cadeia:['O mesmo efeito, duas vezes.','Experimente um Skreamer em FX1 com pouco ganho para a base. Adicione outro em FX2 para dar mais força ao solo. Salve cada combinação em uma cena.'],
+ sons:['Ouça os novos efeitos.'],
+ cores:['Sua cor no palco.','Compare o visor original com a Signature. Veja a cadeia na ordem do sinal e identifique cada efeito pelo nome. Escolha um dos oito temas ou crie uma cor nos ajustes globais.'],
+ controle:['A+C escolhe os modos.','Aperte A e C juntos para escolher quais modos usar. Depois, segure C para alternar entre eles. Experimente deixar só Preset e Cenas para passar de uma música a outra e variar o som de cada trecho.'],
  biblioteca:['Explore o catálogo.','Escolha um bloco no Studio e procure o modelo que combina com o seu som.','O catálogo desta edição reúne 401 modelos. As opções variam conforme o bloco.'],
  equalizacao:['Ajuste o equilíbrio.','Selecione o bloco EQ e ajuste as frequências do preset.','Na pedaleira, o EQ global permite alternar entre dois ajustes, A e B.'],
  presets:['198 posições para seus presets.','Organize seus sons em 66 bancos de três posições.','No Studio, selecione um banco e escolha A, B ou C para começar.']
@@ -135,11 +138,13 @@ all('[data-feature]').forEach(btn=>{
   btn.onclick=()=>{
     const key=btn.dataset.feature
     const [heading,...paragraphs]=features[key]
-    const image=key==='cadeia'?'<img alt="Cadeia da Signature" src="'+asset('visor.webp')+'">':''
+    const image='<div class="illustration"></div>'
     const app=btn.classList.contains('card')
-    $('.detail-body').innerHTML='<p class="eyebrow">OpenM2 '+(app?'Studio':'Firmware')+'</p><h2 id="detail-title">'+heading+'</h2>'+image+paragraphs.map(t=>'<p>'+t+'</p>').join('')+
+    $('.detail-body').innerHTML='<p class="eyebrow">OpenM2 '+(app?'Studio':'Firmware')+'</p><h2 id="detail-title">'+heading+'</h2>'+paragraphs.map(t=>'<p>'+t+'</p>').join('')+image+
       '<button class="text-link">'+(app?'Ver no Studio':'Explorar o visor')+'<svg><use href="#next"/></svg></button>'
-    $('.detail-body button').onclick=()=>{
+    illustrate($('.detail-body'),key)
+    $('.detail-body > button').hidden=key==='sons'
+    $('.detail-body > button').onclick=()=>{
       info.close()
       if(app){showStudio(key==='equalizacao'?2:0);$('.gallery').scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'})}
       else showModel(['cenas','cores','controle'].includes(key)?2:1)
@@ -148,6 +153,7 @@ all('[data-feature]').forEach(btn=>{
     info.scrollTop=0
   }
 })
+all('[data-open]').forEach(btn=>btn.onclick=()=>$('[data-feature="'+btn.dataset.open+'"]').click())
 const studioViews=[
  ['editor','Editor.','Veja a cadeia do preset e ajuste o bloco FX3.'],
  ['serie','Delay.','Selecione DLY para ajustar as repetições.'],

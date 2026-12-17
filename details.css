@@ -1,0 +1,46 @@
+[data-feature=cadeia] .stat{font-size:clamp(29px,2.6vw,40px)}
+.detail-body [hidden]{display:none}
+.detail-body:has(.effect-picker){padding:36px 32px}
+.detail-body:has(.effect-picker) h2{font-size:clamp(28px,3vw,38px);margin-bottom:18px}
+.illustration{margin-top:20px;line-height:1.38}
+.illustration img{display:block;margin:18px auto;width:100%;height:auto}
+.illustration :is(small,figcaption){display:block;color:#afafb5;font-size:13px}
+.illustration figure{margin:18px auto;text-align:center;max-width:380px}
+.illustration figure img{margin-bottom:10px}
+.choices,.color-samples,.effect-picker,.effect-nav,.transport{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.illustration button{background:#303033;color:#eee;border-radius:40px;min-height:38px;font-size:14px;font-weight:500;padding:8px 13px;transition:background .16s}
+.illustration button:hover{background:#48484b}
+.illustration button[aria-pressed=true],.illustration button.play{background:var(--bright);color:#18130f}
+.effect-intro{display:flex;gap:20px;align-items:center;margin:20px auto}
+.effect-intro h3{font-size:28px;letter-spacing:-.035em;line-height:1.18}
+.effect-intro .reference{width:27%;aspect-ratio:1;object-fit:contain;background:white;margin:0}
+.effect-intro .based{font-size:14px;margin:4px 0}
+.based a,.values,.effect-intro small{color:var(--bright)}
+.detail-body .effect-intro p:not(.eyebrow){font-size:15px;margin-top:7px}
+.effect-nav{justify-content:center;gap:18px;color:#ccc;font-size:14px}
+.effect-nav button{width:40px;height:40px;padding:0;font:28px/1 Arial}
+.listen{padding:22px;border-radius:22px;background:#050505;margin:18px auto}
+.transport{margin-bottom:18px}
+.transport button{min-height:42px}
+.meter{flex:1;height:4px;border-radius:4px;background:#303033;overflow:hidden}
+.meter i{display:block;background:var(--bright);height:100%;transform-origin:left;transform:scaleX(0)}
+.choices+.choices{margin-top:10px}
+.values{margin:14px 0 6px;font-size:14px;font-weight:600}
+.hint{font-size:16px}
+.listen small{margin-top:14px}
+.listen small a{color:inherit;text-underline-offset:3px}
+@media(max-width:600px){
+ .detail-body:has(.effect-picker){padding:48px 16px 24px}
+ .listen{padding:16px}
+ .illustration button{font-size:13px;padding:8px 11px}
+ .choices,.color-samples,.effect-picker{gap:6px}
+ .effect-intro{gap:12px;margin:16px 0}
+ .effect-intro h3{font-size:23px}
+ .effect-intro .reference{width:28%}
+ .effect-intro .based,.detail-body .effect-intro p:not(.eyebrow){font-size:13px}
+ .hint{font-size:15px}
+ .meter{flex-basis:100%;margin-top:6px}
+ .choices button{flex:auto}
+ .effect-picker button,.variants .choices:first-child:has(button:nth-child(5)):not(:has(button:nth-child(6))) button{flex:1 1 29%}
+ .effect-picker button{padding-inline:4px}
+}
