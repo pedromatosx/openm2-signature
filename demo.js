@@ -54,7 +54,10 @@ export function demo(){
       }
     }else if(chain.includes(key))openFx(key)
     else if(['GLOBAL','SAVE','DRUM','AB','BC'].includes(key))page(({GLOBAL:4,SAVE:6,DRUM:value>=500?7:20,AB:9,BC:10})[key])
-    else if(['K1','K2','K3','MASTER','EXP1'].includes(key)){
+    else if(key==='EXP1'){
+      notice='Pedal de expressão · Volume '+value+'% · Arraste ou use as setas.'
+    }
+    else if(['K1','K2','K3','MASTER'].includes(key)){
       if(s.screen===1 && s.mode===0){
         file=key+(key.startsWith('K')?Math.sign(value)||1:Math.min(255,64*Math.round(value/64)))
         notice='Amostra do ajuste · Valores ilustrativos do preset inicial.'

@@ -1,14 +1,14 @@
-import {player} from './listen.js'
+import {player,choices} from './listen.js'
 const effects=[
   ['Multi Chorus','mobius','Chorus do Strymon Mobius','16 timbres','Do brilho sutil ao som de várias guitarras tocando juntas.','07-multi-chorus-ultimo-timbre'],
   ['Pattern Trem','mobius','Pattern Trem do Strymon Mobius','16 timbres','Faça o volume pulsar no ritmo da música, com acentos diferentes a cada tempo.','07-pattern-trem-ultimo-timbre'],
   ['DIG','dig','Strymon DIG','12 timbres','Combine dois delays para criar repetições que se encaixam entre as notas.','01-preset-timbre-dig'],
-  ['BigSky','bigsky','modo Cloud do Strymon BigSky','12 timbres','Deixe os acordes se espalharem em uma ambiência longa e suave.','07-bigsky-ultimo-timbre'],
+  ['BigSky','bigsky','modo Cloud do Strymon BigSky','12 timbres','Deixe os acordes se espalharem em uma ambiência longa e suave.','suspensa'],
   ['Room4',null,'reverb de sala da OpenM2','8 timbres','Dê à guitarra a sensação de estar em uma sala. Ajuste o tamanho do ambiente e o tempo que o som leva para desaparecer.','07-room4-ultimo-timbre']
 ]
 const pictures={
   cenas:['cena-1.png','Cena 1 ativa no visor, com destaque em verde'],
-  cadeia:['cards/repetidos.png','Dois Skreamer ligados ao mesmo tempo nos blocos FX1 e FX2'],
+  cadeia:['cards/mod.png','Chorus-E em FX1 e FX2'],
   cores:['cards/tema3.png','Tela principal no tema violeta'],
   controle:['lcd/cycle3.png','Atalho A+C com a sequência Preset e Cenas no visor'],
   biblioteca:['cards/catalogo.png','Escolha de modelos de amplificador no Studio'],
@@ -24,6 +24,23 @@ export function illustrate(root,key){
     image.src=base+src
     image.alt=alt
     host.append(image)
+    if(key==='cadeia'){
+      const options=[
+        ['mod','Chorus-E','Combine um chorus lento com outro mais rápido para dar movimento aos acordes.'],
+        ['delay','Slapback','Use um eco curto para dobrar o ataque e outro mais longo para preencher os espaços.'],
+        ['room','Room','Crie uma sala pequena para dar presença e uma maior para prolongar o som.']
+      ]
+      const note=document.createElement('p')
+      const row=choices(host,['Modulação','Delay','Reverb'],i=>{
+        const [file,effect,tip]=options[i]
+        image.src=base+'cards/'+file+'.png'
+        image.alt=effect+' em FX1 e FX2'
+        note.textContent=tip
+      })
+      host.prepend(row)
+      host.append(note)
+      row.firstChild.click()
+    }
     if(key==='cenas'){
       player(host,image)
       image.insertAdjacentHTML('beforebegin','<p>Para montar suas cenas, copie a primeira no menu Cenas. Em Parâmetros, escolha o que muda. Em Nome e cor, identifique cada parte da música.</p><img src="'+base+'cards/menu.png" alt="Menu Cenas com Ações, Nome e cor e Parâmetros"><small>Visor de exemplo · Os seis arranjos de delay são sugestões para experimentar.</small>')
@@ -35,14 +52,14 @@ export function illustrate(root,key){
       panel.className='listen'
       panel.innerHTML='<div class="choices"><button>A+C · Escolher modos</button><button>Segurar C · Alternar</button></div><div class="values" aria-live="polite"></div><div class="hint"></div>'
       host.prepend(panel)
-      function refresh(){
+      function refresh(cycle=false){
         const names=sets[group],name=names[mode]
-        image.src=base+'lcd/cycle'+group+'.png'
-        image.alt='Seleção de modos · '+names.join(', ')
+        image.src=base+(cycle?'lcd/cycle'+group+'.png':{Preset:'lcd/preset.png',Cenas:'cena-1.png',Stomp:'lcd/mode1.png'}[name])
+        image.alt=cycle?'Seleção de modos · '+names.join(', '):name
         panel.querySelector('.values').textContent=names.join(' → ')
         panel.querySelector('.hint').textContent=name+' · '+{Preset:'Troque o som completo.',Cenas:'Varie os ajustes dentro do preset.',Stomp:'Ligue e desligue efeitos com os pés.'}[name]
       }
-      panel.querySelector('button').onclick=()=>{group=(group+1)%4;mode=0;refresh()}
+      panel.querySelector('button').onclick=()=>{group=(group+1)%4;mode=0;refresh(true)}
       panel.querySelector('button:last-child').onclick=()=>{mode=(mode+1)%sets[group].length;refresh()}
       refresh()
     }

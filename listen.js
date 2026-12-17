@@ -2,7 +2,7 @@ const banks=[
   [['Multi','Detune','Bucket','Digital','Vibrato'],'Mix',[25,70],'Compare Multi e Detune. O primeiro sobrepõe vozes. O segundo desafina levemente a cópia da guitarra. Aumente Mix para ouvir mais do efeito.'],
   [['2-4-1-3','Pulso','Tercinas'],'Depth',[35,90],'Troque o padrão e acompanhe os acentos. Aumente Depth para aprofundar os cortes de volume.'],
   [['Série','Paralelo','Ping-pong'],'Feedback 1',[18,55],'Use fones e compare os ecos em paralelo com o ping-pong entre os lados. Aumente Feedback 1 para repetir mais vezes o primeiro eco.'],
-  [['Curto','Aberto','Longo'],'Mix',[15,55],'Mude o tempo de queda do reverb com Decay. Aumente Mix e ouça a cauda preencher as pausas.'],
+  [['Curto','Aberto','Cauda suspensa'],'Mix',[15,55],'Mude o tempo de queda do reverb com Decay. Aumente Mix e ouça a cauda preencher as pausas.'],
   [['Pequena','Média','Grande'],'Mix',[15,55],'Compare o tamanho da sala em Size. Aumente Mix para aproximar o som das reflexões nas paredes.']
 ]
 const scenes=[
@@ -132,13 +132,24 @@ export function player(host,sceneImage){
     const [labels,param,values,hint]=banks[bank]
     find('.hint').textContent=hint
     let mode=0,level=0
-    const update=()=>select([bank,mode,level].join('-'),[
+    const update=()=>{
+      const suspended=bank===3 && mode===2
+      levels.lastChild.textContent=param+' '+(suspended?49:values[1])+'%'
+      find('.hint').textContent=suspended?'Ouça a cauda se prolongar entre os acordes. Compare o Mix original de 49% com uma versão mais discreta.':hint
+      if(suspended)return select(level?'suspensa':'suspensa-leve','Cauda suspensa · Decay 19 s · Size 80%')
+      select([bank,mode,level].join('-'),[
       'Rate 33% · Depth 85%','129 BPM','465 ms + 349 ms',
-      'Decay '+[26,75,190][mode],'Size '+[4,46,86][mode]+'%'
+      'Decay '+['2,6','7,5','19'][mode]+' s','Size '+[4,46,86][mode]+'%'
     ][bank])
-    const modes=choices(variants,labels,i=>{mode=i;update()})
+    }
+    const modes=choices(variants,labels,i=>{
+      mode=i
+      if(bank===3 && mode===2)levels.lastChild.click()
+      else update()
+    })
     const levels=choices(variants,values.map(v=>param+' '+v+'%'),i=>{level=i;update()})
-    modes.firstChild.setAttribute('aria-pressed','true')
-    levels.firstChild.click()
+    if(bank===3)modes.lastChild.click()
+    else modes.firstChild.click()
+    if(bank!==3)levels.firstChild.click()
   }
 }

@@ -44,12 +44,12 @@ function measure(){
   const mobile=innerWidth<=820 && !(innerHeight<=555 && innerWidth>innerHeight)
   const h=stage.offsetHeight,w=stage.offsetWidth,size=pedal.offsetWidth
   const scale=mobile ? Math.min(w*1.04,h*.91)/size : Math.min(w*.615,h*1.20,1020)/size
+  const changed=!geom||geom.w!==w||geom.h!==h
   geom={h,w,size,scale,mobile,range:Math.max(1,film.offsetHeight-h),
     dx:mobile?0:Math.min(w*.208,358),dy:h*(mobile?.734:.523)-pedal.offsetTop,
     gallery:gallery.getBoundingClientRect().top+scrollY,
     stops:scenes.map(s=>s.getBoundingClientRect().top+scrollY)}
-  scrollProgress=clamp(scrollY/geom.range)
-  speed=previous=0
+  if(changed){scrollProgress=clamp(scrollY/geom.range);speed=previous=0}
   draw()
 }
 function update(time){
@@ -64,7 +64,7 @@ function update(time){
     previous=speed=0
     scrollProgress=destination
   }else{
-    const rate=22, decay=Math.exp(-rate*dt)
+    const rate=15, decay=Math.exp(-rate*dt)
     const step=(speed+rate*gap)*dt
     scrollProgress=clamp(destination+(gap+step)*decay)
     speed=(speed-rate*step)*decay
@@ -83,7 +83,7 @@ function update(time){
     links.forEach((el,i)=>{if(i===active)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current')})
   }
   const reduced=reduce.matches
-  const t=reduced?0:ramp(p,.01,.84)
+  const t=reduced?0:ramp(p,0,.84)
   const title=reduced?0:ramp(p,0,.235)
   const fade=reduced?1:ramp(p,.59,.84)
   const move=reduced?0:ramp(p,.20,.84)
@@ -117,7 +117,7 @@ import './details.css'
 
 const features={
  cenas:['Um preset. Seis cenas.','Dê o play e passe de Ambiente para Base. O delay DIG continua ligado. O que muda é a duração, a quantidade e o volume dos ecos.'],
- cadeia:['O mesmo efeito, duas vezes.','Experimente um Skreamer em FX1 com pouco ganho para a base. Adicione outro em FX2 para dar mais força ao solo. Salve cada combinação em uma cena.'],
+ cadeia:['O mesmo efeito, duas vezes.','Escolha uma modulação, um delay ou um reverb. Veja como repetir o mesmo efeito em FX1 e FX2 e ajustar cada um separadamente.'],
  sons:['Ouça os novos efeitos.'],
  cores:['Sua cor no palco.','Compare o visor original com a Signature. Veja a cadeia na ordem do sinal e identifique cada efeito pelo nome. Escolha um dos oito temas ou crie uma cor nos ajustes globais.'],
  controle:['A+C escolhe os modos.','Aperte A e C juntos para escolher quais modos usar. Depois, segure C para alternar entre eles. Experimente deixar só Preset e Cenas para passar de uma música a outra e variar o som de cada trecho.'],
@@ -155,9 +155,9 @@ all('[data-feature]').forEach(btn=>{
 })
 all('[data-open]').forEach(btn=>btn.onclick=()=>$('[data-feature="'+btn.dataset.open+'"]').click())
 const studioViews=[
- ['editor','Editor.','Veja a cadeia do preset e ajuste o bloco FX3.'],
+ ['editor','Editor.','Veja as seis cenas e a cadeia do preset com o delay Warm selecionado.'],
  ['serie','Delay.','Selecione DLY para ajustar as repetições.'],
- ['equalizador','Equalização.','Abra o bloco EQ para ajustar o timbre do preset.']
+ ['equalizador','Equalização.','Acompanhe a curva do Guitar EQ 1 enquanto ajusta cada frequência.']
 ]
 let current=0
 const photo=$('#studio-shot'), tabs=all('.gallery .tabs button')

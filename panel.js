@@ -13,7 +13,7 @@ const targets=[
 const names={FX3:'AMP',K1:'Knob 1',K2:'Knob 2',K3:'Knob 3',EXP1:'Expressão',FS_A:'A',FS_B:'B',FS_C:'C',AB:'A+B',BC:'B+C',AC:'A+C',ENC:'PARA'}
 const label=id=>names[id]||id
 const rotary=['PARA','K1','K2','K3','EXP1','MASTER']
-export function panel(dialog,el,camera,display,draw,chooseView,screens){
+export function panel(dialog,el,camera,display,draw,chooseView,screens,tilt){
   const status=dialog.querySelector('#status'), tools=dialog.querySelector('.hardware')
   const marker=document.createElement('span')
   marker.className='pointer-tag'
@@ -48,7 +48,7 @@ export function panel(dialog,el,camera,display,draw,chooseView,screens){
     showingScenes=true
     mark(2)
     const img=captures[value-1]
-    if(pristine && img.naturalWidth)paintLCD(img)
+    if(pristine && values.EXP1===100 && img.naturalWidth)paintLCD(img)
     indicate(value)
     send('scene',value)
   }
@@ -167,7 +167,27 @@ export function panel(dialog,el,camera,display,draw,chooseView,screens){
   texture.anisotropy=screens[0].anisotropy
   const select=tools.querySelector('select')
   const shortcuts=[['mode',0],['screen',2],['mode',2],['mode',1],['screen',4]]
-  let busy=false,live=false,queue=[],last='',timer,values={MASTER:0,EXP1:255}
+  let busy=false,live=false,queue=[],last='',timer,values={MASTER:0,EXP1:100}
+  const listen=tools.querySelector('[data-listen]')
+  const track=new Audio()
+  track.loop=true
+  listen.onclick=async()=>{
+    if(!track.paused){track.pause();return}
+    if(!track.src)track.src=import.meta.env.BASE_URL+'listen/dry.mp3'
+    try{await track.play()}catch{listen.textContent='Tentar ouvir'}
+  }
+  track.onplay=()=>{listen.textContent='Parar guitarra'}
+  track.onpause=()=>{listen.textContent='Ouvir guitarra'}
+  dialog.addEventListener('close',()=>track.pause())
+  function volume(value){
+    values.EXP1=Math.max(0,Math.min(100,value))
+    const level=values.EXP1/100
+    track.volume=level
+    tilt(level)
+    dialog.dataset.volume=values.EXP1
+    status.textContent='Pedal de expressão · Volume '+values.EXP1+'%'
+    send('EXP1',values.EXP1)
+  }
   const tabs=[...dialog.querySelectorAll('.displays button')]
   function mark(i){tabs.forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)))}
   async function run(){
@@ -185,6 +205,18 @@ export function panel(dialog,el,camera,display,draw,chooseView,screens){
       live=true
       if(version!==revision)return
       paintLCD(img)
+      if(data.screen===1 && (values.EXP1!==100 || key==='EXP1')){
+        ctx.save()
+        ctx.scale(canvas.width/480,canvas.height/272)
+        ctx.fillStyle='#714e2c'
+        ctx.fillRect(112,29,39,18)
+        ctx.fillStyle='white'
+        ctx.textAlign='right'
+        ctx.font='600 12px Arial'
+        ctx.fillText(values.EXP1+'%',149,43)
+        ctx.restore()
+        if(!monitor.hidden)preview.src=canvas.toDataURL('image/jpeg',.92)
+      }
       preview.alt=data.title
       mark(data.screen===1?[0,3,2][data.mode]:data.screen===2?1:data.screen===4?4:-1)
       showingScenes=data.mode===2 && data.screen===1
@@ -225,6 +257,7 @@ export function panel(dialog,el,camera,display,draw,chooseView,screens){
   }
   function turn(key,delta){
     flash(key)
+    if(key==='EXP1')return volume(values.EXP1+delta*5)
     if(key in values){
       values[key]=Math.max(0,Math.min(255,values[key]+delta*12))
       send(key,values[key])
@@ -232,7 +265,7 @@ export function panel(dialog,el,camera,display,draw,chooseView,screens){
   }
   function trigger(key,ms=80,reverse=false){
     flash(key)
-    if(key==='EXP1' && values.EXP1===255 && !reverse)reverse=true
+    if(key==='EXP1')return volume(reverse?values.EXP1+10:values.EXP1>0?values.EXP1-10:100)
     if(rotary.includes(key) && key!=='PARA')turn(key,reverse?-1:1)
     else send(key,ms)
   }
@@ -243,10 +276,14 @@ export function panel(dialog,el,camera,display,draw,chooseView,screens){
   }
   tabs.forEach((btn,i)=>btn.onclick=()=>tab(i))
   for(const btn of tools.querySelectorAll('[data-key]'))btn.onclick=()=>{
-    if(btn.dataset.key==='reset')values={MASTER:0,EXP1:255}
+    if(btn.dataset.key==='reset'){
+      values={MASTER:0,EXP1:100}
+      track.volume=1;tilt(1);dialog.dataset.volume=100
+    }
+    if(btn.dataset.key==='FS_C')return trigger('FS_C',1600)
     send(btn.dataset.key)
   }
-  tools.querySelector('[data-monitor]').onclick=()=>{monitor.hidden=!monitor.hidden}
+  tools.querySelector('[data-monitor]').onclick=()=>{monitor.hidden=!monitor.hidden;if(!monitor.hidden && values.EXP1!==100)preview.src=canvas.toDataURL()}
   monitor.onclick=()=>{monitor.hidden=true}
   select.onchange=()=>{
     const [key,val]=select.value.split(':')

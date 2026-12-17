@@ -231,7 +231,20 @@ export async function createViewer(dialog,asset,reduce){
     draw()
   }
   viewButtons.forEach((btn,i)=>btn.onclick=()=>chooseView(i))
-  const controls=panel(dialog,el,camera,display,draw,chooseView,screens)
+  const rocker=new T.Group()
+  const moving=[]
+  group.traverse(node=>{
+    if(['rocker','raised'].includes(node.material?.name))moving.push(node)
+  })
+  const bounds=new T.Box3()
+  for(const node of moving)bounds.expandByObject(node,true)
+  bounds.getCenter(rocker.position)
+  scene.add(rocker)
+  for(const node of moving)rocker.attach(node)
+  const controls=panel(dialog,el,camera,display,draw,chooseView,screens,value=>{
+    rocker.rotation.x=(1-value)*.135
+    draw()
+  })
   zoomButtons.forEach((btn,i)=>btn.onclick=()=>zoom(i?1.22:1/1.22))
   const pointers=new Map()
   const spacing=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -240,7 +253,14 @@ export async function createViewer(dialog,asset,reduce){
     if(e.button!==0)return
     el.setPointerCapture(e.pointerId)
     if(!pointers.size)motion=0
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,key:controls.hit(e),time:performance.now(),steps:0})
+    const p={x:e.clientX,y:e.clientY,key:controls.hit(e),time:performance.now(),steps:0}
+    pointers.set(e.pointerId,p)
+    if(p.key==='FS_C')setTimeout(()=>{
+      if(pointers.size===1 && pointers.get(e.pointerId)===p && motion<=9 && dialog.open){
+        p.held=true
+        controls.trigger('FS_C',1600)
+      }
+    },510)
   }
   el.onpointermove=e=>{
     const p=pointers.get(e.pointerId)
@@ -261,7 +281,7 @@ export async function createViewer(dialog,asset,reduce){
     if(!pointers.has(e.pointerId))return
     const p=pointers.get(e.pointerId)
     pointers.delete(e.pointerId)
-    if(motion>(p.key&&!controls.rotary.includes(p.key)?9:4) || pointers.size)return
+    if(p.held || motion>(p.key&&!controls.rotary.includes(p.key)?9:4) || pointers.size)return
     if(p.key){
       const held=performance.now()-p.time
       controls.trigger(p.key,held>500?Math.max(1600,Math.round(held)):80,e.shiftKey)

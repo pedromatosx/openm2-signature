@@ -11,9 +11,10 @@
 .illustration button{background:#303033;color:#eee;border-radius:40px;min-height:38px;font-size:14px;font-weight:500;padding:8px 13px;transition:background .16s}
 .illustration button:hover{background:#48484b}
 .illustration button[aria-pressed=true],.illustration button.play{background:var(--bright);color:#18130f}
-.effect-intro{display:flex;gap:20px;align-items:center;margin:20px auto}
+ .effect-demo{display:flow-root;padding-block:20px}
+.effect-intro{display:flex;gap:20px;align-items:center;margin:0}
 .effect-intro h3{font-size:28px;letter-spacing:-.035em;line-height:1.18}
-.effect-intro .reference{width:27%;aspect-ratio:1;object-fit:contain;background:white;margin:0}
+.effect-intro .reference{flex:none;width:27%;aspect-ratio:1;object-fit:contain;background:white;margin:0}
 .effect-intro .based{font-size:14px;margin:4px 0}
 .based a,.values,.effect-intro small{color:var(--bright)}
 .detail-body .effect-intro p:not(.eyebrow){font-size:15px;margin-top:7px}
@@ -34,7 +35,7 @@
  .listen{padding:16px}
  .illustration button{font-size:13px;padding:8px 11px}
  .choices,.color-samples,.effect-picker{gap:6px}
- .effect-intro{gap:12px;margin:16px 0}
+ .effect-intro{gap:12px;margin:0}
  .effect-intro h3{font-size:23px}
  .effect-intro .reference{width:28%}
  .effect-intro .based,.detail-body .effect-intro p:not(.eyebrow){font-size:13px}

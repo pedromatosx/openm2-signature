@@ -11,6 +11,7 @@
   <title>OpenM2 Signature — Firmware e Studio para a Matribox II</title>
   <meta name="description" content="Explore a Sonicake Matribox II em 3D. Conheça a cadeia de efeitos, seis cenas por preset e o editor OpenM2 Studio para Windows.">
   <link rel="icon" href="/onda.svg" type="image/svg+xml">
+  <link rel="preload" as="fetch" crossorigin href="/motion.bin" fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
   <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/matribox.webp" as="image" fetchpriority="high">
   <link rel="preload" href="/openm2.webp" as="image" fetchpriority="high">
@@ -83,7 +84,7 @@
         </button>
         <button class="tile" data-feature="cadeia">
           <svg class="motif" viewBox="0 0 88 54"><path d="M1 15h78v24H8"/><g fill="currentColor" stroke="none"><rect x="10" y="8" width="14" height="14" rx="4"/><rect x="34" y="8" width="14" height="14" rx="4"/><rect x="58" y="8" width="14" height="14" rx="4"/><rect x="10" y="32" width="14" height="14" rx="4"/><rect x="34" y="32" width="14" height="14" rx="4"/><rect x="58" y="32" width="14" height="14" rx="4"/></g></svg>
-          <span class="stat">Efeito em dobro</span><span class="label">Repita o mesmo efeito em FX1 e FX2 com ajustes independentes.</span>
+          <span class="stat">Efeito em dobro</span><span class="label">Combine duas modulações, dois delays ou dois reverbs.</span>
         </button>
         <button class="tile" data-feature="sons">
           <svg viewBox="0 0 84 53" class="motif sound"><path d="M3 24v5m7-14v22m7-31v38m7-28v22m7-13v4m7-15v25m7-36v47m7-38v28m7-20v12m7-18v24m7-20v16m7-12v8"/></svg>
@@ -107,7 +108,7 @@
         <p class="lead">Escolha os efeitos, ajuste os controles e organize os presets no Studio para Windows. Você pode começar offline.</p>
       </div>
       <div class="gallery">
-        <button class="screen" aria-label="Ampliar captura do Studio"><img id="studio-shot" src="/editor-1920x1080.png" alt="Editor de efeitos da OpenM2 Signature" width="1920" height="1080" loading="lazy"><span class="circle"><svg><use href="#large"/></svg></span></button>
+        <button class="screen" aria-label="Ampliar captura do Studio"><img id="studio-shot" src="/editor-1920x1080.png" alt="Editor de efeitos da OpenM2 Signature" width="1917" height="1097" loading="lazy"><span class="circle"><svg><use href="#large"/></svg></span></button>
         <div class="gallery-controls">
           <div class="tabs" role="group" aria-label="Telas do Studio">
             <button aria-pressed="true">Editor</button><button aria-pressed="false">Delay</button><button aria-pressed="false">Equalizador</button>
@@ -162,7 +163,7 @@
     <div id="viewport" tabindex="0" role="group" aria-label="Pedaleira em 3D. Use as setas para girar e mais ou menos para ajustar o zoom.">
       <img class="backup" draggable="false" alt="Matribox II em perspectiva" src="/matribox.webp">
     </div>
-    <button class="monitor" aria-label="Fechar ampliação do visor" hidden><img src="/tela-5.webp" alt="Visor"></button>
+    <button class="monitor" aria-label="Fechar ampliação do visor" hidden><img alt="Visor"></button>
     <div class="viewer-bar">
       <p id="status" role="status">Preparando a vista interativa…</p>
       <div class="tabs views" role="group" aria-label="Ângulo da pedaleira"><button>Frente</button><button>Visor</button><button>Superior</button><button>Traseira</button></div>
@@ -171,7 +172,7 @@
       <div class="six" aria-label="Atalhos da demonstração"><span>Cenas</span><button data-scene="1">1</button><button data-scene="2">2</button><button data-scene="3">3</button><button data-scene="4">4</button><button data-scene="5">5</button><button data-scene="6">6</button></div>
       <div class="hardware">
         <select aria-label="Acionar controle ou abrir tela"><option value="">Controles e telas</option></select>
-        <button data-key="AB">A+B</button><button data-key="BC">B+C</button><button data-key="AC">A+C</button>
+        <button data-key="AB">A+B</button><button data-key="BC">B+C</button><button data-key="AC">A+C</button><button data-key="FS_C">Segurar C</button><button data-listen>Ouvir guitarra</button>
         <button data-monitor>Ampliar LCD</button><button data-key="reset">Reiniciar</button>
       </div>
     </div>

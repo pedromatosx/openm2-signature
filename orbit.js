@@ -21,9 +21,10 @@ export function orbit(poster,asset,reduce){
   end.decoding='async'
   const saver=Boolean(navigator.connection?.saveData)
   const packs=new Map(),raw=new Map(),ready=new Map(),pending=new Set()
+  const previews=new Map()
   const forward=small?7:11,back=small?3:5
   let pos=0,dir=1,visible=poster,painted=0,loading=0,scheduled=0,started=false,topReady=false
-  let lastMix=0
+  let lastMix=0,quality=false
   canvas.dataset.frame='0'
   function show(layer,index){
     if(visible!==layer){
@@ -41,17 +42,24 @@ export function orbit(poster,asset,reduce){
     scheduled=0
     if(!pos || reduce.matches){show(poster,0);return}
     if(pos===last && topReady){show(end,last);return}
-    const lo=Math.floor(pos),hi=Math.ceil(pos)
-    const mix=pos-lo
-    if(lo!==hi && ready.has(lo) && ready.has(hi)){
-      if(painted===pos && mix===lastMix)return
+    let lo=Math.floor(pos),hi=Math.ceil(pos)
+    let frames=ready
+    if(!ready.has(lo)||!ready.has(hi)){
+      frames=previews
+      lo=Math.min(142,Math.max(1,1+3*Math.floor((pos-1)/3)))
+      hi=Math.min(142,lo+3)
+    }
+    const mix=hi===lo?0:Math.max(0,(pos-lo)/(hi-lo))
+    if(frames.has(lo) && frames.has(hi)){
+      if(painted===pos && mix===lastMix && quality===(frames===ready))return
+      quality=frames===ready
       // Add the two premultiplied layers, preserving transparency at the silhouette.
       ctx.clearRect(0,0,canvas.width,canvas.height)
       ctx.globalAlpha=1-mix
-      ctx.drawImage(ready.get(lo),0,0,canvas.width,canvas.height)
+      ctx.drawImage(frames.get(lo),0,0,canvas.width,canvas.height)
       ctx.globalCompositeOperation='lighter'
       ctx.globalAlpha=mix
-      ctx.drawImage(ready.get(hi),0,0,canvas.width,canvas.height)
+      ctx.drawImage(frames.get(hi),0,0,canvas.width,canvas.height)
       ctx.globalCompositeOperation='source-over'
       ctx.globalAlpha=1
       lastMix=mix
@@ -60,6 +68,7 @@ export function orbit(poster,asset,reduce){
     }
     // When a download is late, retain the last painted pose until a nearer one exists.
     let best=painted
+    for(const k of previews.keys())if(Math.abs(k-pos)<Math.abs(best-pos))best=k
     for(const k of ready.keys())if(Math.abs(k-pos)<Math.abs(best-pos))best=k
     if(topReady && last-pos<Math.abs(best-pos))best=last
     if(pos<Math.abs(best-pos))best=0
@@ -68,17 +77,17 @@ export function orbit(poster,asset,reduce){
     else if(best===last)show(end,last)
     else{
       ctx.clearRect(0,0,canvas.width,canvas.height)
-      ctx.drawImage(ready.get(best),0,0,canvas.width,canvas.height)
+      ctx.drawImage(ready.get(best)||previews.get(best),0,0,canvas.width,canvas.height)
       show(canvas,best)
     }
   }
-  function parse(bytes){
+  function parse(bytes,store=raw){
     const view=new DataView(bytes)
     for(let i=0;i<bytes.byteLength;){
       const k=view.getUint8(i),size=view.getUint32(i+1,true)
       i+=5
       if(k<=0 || k>=last || !size || i+size>bytes.byteLength)throw Error('Invalid orbit data')
-      raw.set(k,new Blob([new Uint8Array(bytes,i,size)],{type:'image/webp'}))
+      store.set(k,new Blob([new Uint8Array(bytes,i,size)],{type:'image/webp'}))
       i+=size
     }
   }
@@ -141,6 +150,25 @@ export function orbit(poster,asset,reduce){
       if(raw.has(k) && !ready.has(k) && !pending.has(k))decode(k)
     }
   }
+  async function preview(){
+    if(reduce.matches || !window.createImageBitmap)return
+    try{
+      const response=await fetch(asset('motion.bin'),{priority:'high'})
+      if(!response.ok)return
+      const tiny=new Map()
+      parse(await response.arrayBuffer(),tiny)
+      const entries=[...tiny]
+      async function worker(){
+        while(entries.length && !reduce.matches){
+          const [k,blob]=entries.shift()
+          previews.set(k,await createImageBitmap(blob))
+          queue()
+        }
+      }
+      await Promise.all([worker(),worker(),worker()])
+    }catch{/* The full-resolution path works independently. */}
+  }
+  preview()
   function start(){
     if(started || reduce.matches || document.hidden)return
     started=true
@@ -152,7 +180,7 @@ export function orbit(poster,asset,reduce){
   function warm(){
     if(!saver && !reduce.matches)start()
   }
-  window.addEventListener('load',()=>setTimeout(warm,250),{once:true})
+  setTimeout(warm,160)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){warm();pump()}})
   reduce.addEventListener('change',()=>{
     if(reduce.matches){
