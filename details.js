@@ -16,14 +16,54 @@ const pictures={
   presets:['studio-fx2.png','Bancos de presets na barra lateral do Studio']
 }
 const base=import.meta.env.BASE_URL
+const tours={
+  global:[
+    ['Banco A','global-a','Em casa, realce um pouco os graves para tocar com mais corpo.'],
+    ['Banco B','global-b','No palco, corte o excesso de graves e dê mais presença à guitarra.']
+  ],
+  timbres:effects.map(([name,,,count,,screen])=>[name,screen,name+' · '+count]),
+  variacoes:[
+    ['Do preset','02-cena-herda-o-base','A Cena 2 começa com o delay do preset. O primeiro eco vem em 420 ms.'],
+    ['Da cena','03-cena-com-timbre-proprio','Campo aberto leva o primeiro eco para 760 ms e o segundo para 1.140 ms.'],
+    ['Personalizado','04-cena-com-valor-por-cima','A mensagem em âmbar indica que a cena também guarda um ajuste seu sobre esse timbre.']
+  ],
+  copiar:[
+    ['Copiar','12-acoes','Escolha a cena de destino e pressione PARA. A cena copiada mantém o nome e a cor do destino.'],
+    ['Resetar','13-acoes-reset','Para recomeçar, volte a cena selecionada ao som do preset. As outras continuam como estão.']
+  ],
+  recall:[
+    ['Keep','keep','Voltou ao solo? O delay continua como você deixou. Use SAVE para guardar a mudança no preset.'],
+    ['Reset','reset','A mudança é descartada ao sair da cena. Na próxima passagem, o solo volta ao ajuste salvo.']
+  ]
+}
 export function illustrate(root,key){
   const host=root.querySelector('.illustration')
   if(key!=='sons'){
-    const [src,alt]=pictures[key]
+    const visual=document.createElement('figure')
+    visual.className='detail-visual'
     const image=new Image()
+    visual.append(image)
+    host.append(visual)
+    const tour=tours[key]
+    if(tour){
+      const note=document.createElement('p')
+      note.setAttribute('aria-live','polite')
+      const row=choices(host,tour.map(item=>item[0]),i=>{
+        const [name,screen,tip]=tour[i]
+        image.src=base+'cards/'+screen+'.png'
+        image.alt='Visor da Signature · '+name
+        note.textContent=tip
+        if(key==='global')host.dataset.bank=i?'b':'a'
+        if(key==='timbres')host.dataset.effect=String(i)
+      })
+      host.append(note)
+      row.firstChild.click()
+      return
+    }
+    const [src,alt]=pictures[key]
     image.src=base+src
     image.alt=alt
-    host.append(image)
+    if(key==='presets')image.classList.add('studio-window')
     if(key==='cadeia'){
       const options=[
         ['mod','Chorus-E','Combine um chorus lento com outro mais rápido para dar movimento aos acordes.'],
@@ -47,7 +87,7 @@ export function illustrate(root,key){
     }
     if(key==='cenas'){
       player(host,image)
-      image.insertAdjacentHTML('beforebegin','<p>Para montar suas cenas, copie a primeira no menu Cenas. Em Parâmetros, escolha o que muda. Em Nome e cor, identifique cada parte da música.</p><img src="'+base+'cards/menu.png" alt="Menu Cenas com Ações, Nome e cor e Parâmetros"><small>Visor de exemplo · Os seis arranjos de delay são sugestões para experimentar.</small>')
+      visual.insertAdjacentHTML('beforeend','<figcaption>Visor da cena selecionada. Os seis exemplos usam a mesma guitarra.</figcaption>')
     }
     if(key==='controle'){
       const sets=[['Preset','Cenas','Stomp'],['Preset','Stomp'],['Cenas','Stomp'],['Preset','Cenas']]
@@ -90,6 +130,7 @@ export function illustrate(root,key){
   const demo=host.querySelector('.effect-demo')
   const nav=host.querySelector('nav')
   const sound=document.createElement('div')
+  sound.className='effect-audio'
   host.insertBefore(sound,nav)
   const compare=player(sound)
   let active=0
@@ -100,7 +141,7 @@ export function illustrate(root,key){
     const link=pedal?'<a href="https://www.strymon.net/product/'+pedal+'/" target="_blank" rel="noopener noreferrer">'+source+' ↗</a>':source
     demo.innerHTML='<div class="effect-intro">'+(pedal?'<img class="reference" src="'+base+'cards/'+pedal+'.jpg" alt="Pedal de referência · '+source+'">':'')+
       '<div><small>'+count+'</small><h3>'+name+'</h3><div class="based">'+(pedal?'Baseado no '+link:'Reverb de sala original da OpenM2')+'</div><p>'+copy+'</p></div></div>'+
-      '<figure><img src="'+base+'cards/'+screen+'.png" alt="'+name+' selecionado no visor da Signature"><figcaption>'+name+' no visor · Exemplo de timbre da Signature'+(pedal?' · Foto de referência da Strymon':'')+'</figcaption></figure>'
+      '<figure class="detail-visual"><img src="'+base+'cards/'+screen+'.png" alt="'+name+' selecionado no visor da Signature"><figcaption>'+name+' no visor · Exemplo de timbre da Signature'+(pedal?' · Foto de referência da Strymon':'')+'</figcaption></figure>'
     host.querySelector(':scope > figure')?.remove()
     sound.after(demo.querySelector('figure'))
 

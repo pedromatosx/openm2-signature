@@ -73,7 +73,32 @@ h1{font-size:clamp(54px,min(5.75vw,9svh),88px);letter-spacing:-.056em;line-heigh
 strong{font-weight:inherit;color:#fff}
 .dual-copy .text-link{margin-top:22px}
 .features,.browse{padding:clamp(86px,10vw,144px) 0}
-.features{background:#1b1b1d}
+.features{background:#1b1b1d;overflow:clip}
+.feature-actions,.feature-arrows,.feature-footer,.feature-dots{display:flex;align-items:center}
+.feature-actions{gap:24px}
+.feature-arrows{gap:12px}
+.feature-arrows .circle{width:40px;height:40px;background:#39393c}
+.feature-arrows button:first-child svg{rotate:180deg}
+.feature-track{
+  --peek:min(5vw,86px);
+  display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+  margin:0 calc(-1 * var(--peek));padding:8px var(--peek);scroll-padding-inline:var(--peek);
+  scrollbar-width:none;user-select:none;-webkit-user-select:none
+}
+.feature-track::-webkit-scrollbar{display:none}
+.feature-track .grid{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.feature-track .tile{min-width:0;cursor:grab}
+.feature-track .tile:focus-visible{outline-offset:-4px;border-radius:28px}
+.feature-track.dragging{scroll-snap-type:none;cursor:grabbing}
+.feature-track.dragging .tile{cursor:grabbing}
+.feature-footer{margin-top:16px;justify-content:space-between;gap:10px}
+.feature-footer .text-link{font-size:15px}
+.feature-dots button{display:grid;place-items:center;width:28px;height:36px}
+.feature-dots button:before{content:"";display:block;width:7px;height:7px;border-radius:6px;background:#737377;transition:width .2s,background .2s}
+.feature-dots button[aria-current=true]:before{background:var(--bright);width:20px}
+.eq-lines{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.eq-macro{background:#100e0c}
+.feature-track [data-feature=variacoes] .stat{font-size:clamp(29px,2.55vw,39px)}
 .section-row,.gallery-controls,.legal{display:flex;align-items:center;justify-content:space-between;gap:18px}
 .section-row{margin-bottom:48px}
 .section-row h2,.browse h2{font-size:clamp(36px,3.7vw,52px)}
@@ -98,7 +123,12 @@ strong{font-weight:inherit;color:#fff}
 .studio .lead{max-width:635px;margin:24px auto 0}
 .gallery{margin-top:64px;perspective:1700px}
 .screen{overflow:hidden;display:block;position:relative;width:100%;border-radius:23px;background:#111;box-shadow:0 0 0 1px #424244,0 -2px 0 0 #666,0 -3px 0 0 #191919,0 18px 55px #0008;cursor:zoom-in}
-.screen img{width:100%}
+/* The same UI starts 34px lower in the 1920x1140 Editor capture.
+   Reserve the 3px missing from Delay's right edge instead of stretching it. */
+.screen,.zoom-image{aspect-ratio:1920/1106;background:#121212}
+:is(.screen,.zoom-image) img{width:100%;height:100%;object-fit:contain;object-position:left top}
+:is(.screen,.zoom-image) img.studio-window{object-fit:cover;object-position:bottom}
+:is(.screen,.zoom-image) img[src$="studio-warm.png"]{padding-right:calc(100% * 3 / 1920)}
 @media(prefers-reduced-motion:no-preference) and (min-width:821px){
  .screen{transform-origin:center 80%;transform:rotateX(var(--pitch,0deg)) scale(var(--ratio,1))}
 }
@@ -146,7 +176,7 @@ footer svg{vertical-align:middle}
 .legal{border-top:1px solid #d2d2d7;font-size:13px;color:#67676c;padding-top:20px}
 .legal a{white-space:nowrap}
 
-.studio-window{aspect-ratio:1920/1109;object-fit:cover;object-position:bottom}
+.studio-window{aspect-ratio:1920/1106;object-fit:cover;object-position:bottom}
 .zoom-image{overflow:hidden}
 dialog{color:white;overflow:auto;position:fixed;padding:0;background:#171718;border:1px solid #333335;border-radius:28px;width:min(94vw,650px);max-width:100%;max-height:94dvh;overscroll-behavior:contain}
 dialog[open]{animation:enter .28s var(--ease)}
@@ -163,9 +193,8 @@ dialog::backdrop{background:rgba(0,0,0,.73);backdrop-filter:blur(14px)}
 #lightbox,#viewer{width:100%;height:100dvh;max-height:100dvh;inset:0;background:black;border:0;border-radius:0}
 #lightbox .close,#viewer .close{position:fixed;right:max(0px,env(safe-area-inset-right));top:env(safe-area-inset-top)}
 .zoom-scroll{height:100%;display:grid;overflow:auto;overscroll-behavior:contain}
-.zoom-image{margin:auto;display:block;width:min(100vw,177.77dvh);cursor:zoom-in}
+.zoom-image{margin:auto;display:block;width:min(100vw,calc(100dvh * 1920 / 1106));cursor:zoom-in}
 .zoom-image.zoomed{width:max(1920px,150vw);cursor:zoom-out}
-.zoom-image img{width:100%}
 .viewer-content{height:100%;display:flex;flex-direction:column;padding:max(24px,env(safe-area-inset-top)) 0 max(34px,env(safe-area-inset-bottom));align-items:center;position:relative}
 .viewer-content h2{font-size:26px}
 #viewport{width:100%;flex:1;overflow:hidden;position:relative;display:grid;place-items:center;min-height:170px;touch-action:none;cursor:grab;outline-offset:-5px;background:radial-gradient(ellipse closest-side,#282320,transparent)}
@@ -211,8 +240,9 @@ dialog::backdrop{background:rgba(0,0,0,.73);backdrop-filter:blur(14px)}
  .film{--size:min(96vw,104svh);--center:44svh}
  .hero-copy{top:calc(var(--center) + var(--size)*.235)}
  .grid,.cards{grid-template-columns:repeat(2,1fr)}
- .grid .tile:last-child,.cards .card:last-child{grid-column:span 2}
- .grid .tile:last-child{min-height:235px}
+ .cards .card:last-child{grid-column:span 2}
+ .feature-actions{gap:12px}
+ .features .section-row h2{font-size:34px}
  .card:last-child .presets{width:64%;margin:auto}
  .dual-copy{top:30%;left:6%;width:88%;max-width:none;text-align:center}
  .dual-copy h2 br{display:none}
@@ -261,7 +291,16 @@ dialog::backdrop{background:rgba(0,0,0,.73);backdrop-filter:blur(14px)}
  .section-row{margin-bottom:28px;display:block}
  .section-row h2{max-width:460px}
  .section-row .text-link{margin-top:7px}
- .grid,.cards{display:flex;flex-direction:column}
+ .cards{display:flex;flex-direction:column}
+ .feature-track{--peek:5.5vw;gap:12px}
+ .feature-track .grid{display:contents}
+ .feature-track .tile{flex:0 0 94%;min-height:286px;scroll-snap-align:start}
+ .feature-track .tile:last-child{scroll-snap-align:end}
+ .feature-actions{justify-content:space-between;gap:10px;margin-top:12px}
+ .feature-actions .text-link{margin-top:0}
+ .feature-footer{flex-direction:column-reverse;gap:4px;margin-top:8px}
+ .feature-dots button{width:25px}
+ .feature-track [data-feature=variacoes] .stat{font-size:33px}
  .tile{min-height:240px;border-radius:24px}
  .macro{min-height:290px;padding:26px 52px 26px 24px}
  .macro img{object-position:41% 50%}
@@ -274,7 +313,7 @@ dialog::backdrop{background:rgba(0,0,0,.73);backdrop-filter:blur(14px)}
  .tabs button{font-size:13px;padding:10px 12px}
  .gallery-controls{justify-content:center;gap:12px}
  .paddles{display:none}
- .caption{font-size:16px;margin-top:19px;text-align:center}
+ .caption{font-size:16px;margin-top:19px;text-align:center;min-height:4.5em}
  .cards{margin-top:28px}
  .card{min-height:325px;padding:28px}
  .card-title{font-size:28px;max-width:310px}

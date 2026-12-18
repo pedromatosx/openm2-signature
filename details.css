@@ -1,20 +1,25 @@
 [data-feature=cadeia] .stat{font-size:clamp(29px,2.6vw,40px)}
 .detail-body [hidden]{display:none}
-.detail-body:has(.effect-picker){padding:36px 32px}
-.detail-body:has(.effect-picker) h2{font-size:clamp(28px,3vw,38px);margin-bottom:18px}
+#detail{width:min(94vw,1120px)}
+#detail .close{margin-bottom:-54px}
+.detail-body{padding:clamp(28px,3.2vw,48px)}
+.detail-body .detail-copy h2{font-size:clamp(34px,3.45vw,46px);max-width:100%;margin-bottom:18px}
+.detail-body .detail-copy p:not(.eyebrow){font-size:clamp(16px,1.35vw,18px);line-height:1.4;margin-top:12px}
 .illustration{margin-top:20px;line-height:1.38}
 .illustration img{display:block;margin:18px auto;width:100%;height:auto}
 .illustration :is(small,figcaption){display:block;color:#afafb5;font-size:13px}
-.illustration figure{margin:18px auto;text-align:center;max-width:380px}
-.illustration figure img{margin-bottom:10px}
+.illustration figure{margin:0;text-align:center;min-width:0;width:100%}
+.illustration .detail-visual img{margin:0;width:100%;border-radius:14px;background:#101011}
+.detail-visual figcaption{margin-top:14px;text-wrap:balance}
+.illustration>p{min-height:4em}
 .choices,.color-samples,.effect-picker,.effect-nav,.transport{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .illustration button{background:#303033;color:#eee;border-radius:40px;min-height:38px;font-size:14px;font-weight:500;padding:8px 13px;transition:background .16s}
 .illustration button:hover{background:#48484b}
 .illustration button[aria-pressed=true],.illustration button.play{background:var(--bright);color:#18130f}
- .effect-demo{display:flow-root;padding-block:20px}
+.effect-demo{display:flow-root;padding-block:20px}
 .effect-intro{display:flex;gap:20px;align-items:center;margin:0}
 .effect-intro h3{font-size:28px;letter-spacing:-.035em;line-height:1.18}
-.effect-intro .reference{flex:none;width:27%;aspect-ratio:1;object-fit:contain;background:white;margin:0}
+.effect-intro .reference{flex:none;width:24%;aspect-ratio:1;object-fit:contain;background:white;margin:0}
 .effect-intro .based{font-size:14px;margin:4px 0}
 .based a,.values,.effect-intro small{color:var(--bright)}
 .detail-body .effect-intro p:not(.eyebrow){font-size:15px;margin-top:7px}
@@ -30,8 +35,76 @@
 .hint{font-size:16px}
 .listen small{margin-top:14px}
 .listen small a{color:inherit;text-underline-offset:3px}
+@media(min-width:801px){
+ .detail-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);column-gap:clamp(24px,3.5vw,52px);align-content:center;min-height:min(460px,82dvh)}
+ .detail-body .illustration{display:contents}
+ .detail-body :is(.detail-copy,.text-link),.illustration>*{grid-column:1;min-width:0}
+ .detail-body .text-link{justify-self:start}
+ .illustration .detail-visual{grid-column:2;grid-row:1 / span 5;align-self:center}
+ .illustration>:is(.choices,.color-samples){margin-top:24px}
+ .illustration>.listen{width:100%;margin:20px 0 0;padding:19px}
+ .detail-body:has(.effect-picker){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:clamp(20px,2.6vw,36px)}
+ .detail-body:has(.effect-picker) .detail-copy{grid-column:1 / -1;padding-right:36px}
+ .detail-body:has(.effect-picker) h2{font-size:clamp(30px,3vw,40px);margin-bottom:16px}
+ .effect-picker{grid-column:1 / -1}
+ .effect-demo{grid-column:1;grid-row:3;padding:20px 0 16px}
+ .effect-audio{grid-row:4 / 6;grid-column:1}
+ .effect-audio .listen{margin:0;padding:18px}
+ .illustration:has(.effect-picker) .detail-visual{grid-row:3 / 5;align-self:center}
+ .illustration .effect-nav{grid-column:2;grid-row:5;margin-top:14px}
+ .effect-audio .choices button{flex:1 1 auto;padding-inline:9px}
+ .effect-audio .hint{min-height:4.14em}
+ .effect-audio .values{margin-top:12px}
+ .effect-audio .choices+.choices{margin-top:8px}
+ .detail-body:has(.effect-picker) .effect-picker{padding-right:36px}
+}
+@media(min-width:801px) and (max-height:800px),(min-width:801px) and (max-width:1024px){
+ .detail-body{padding:24px 32px}
+ .detail-body .detail-copy h2{font-size:34px;margin-bottom:12px}
+ .detail-body .detail-copy p:not(.eyebrow){font-size:16px}
+ .detail-body .eyebrow{font-size:15px;margin-bottom:7px}
+ .effect-intro{gap:14px}
+ .effect-intro .reference{width:21%}
+ .effect-intro h3{font-size:23px}
+ .detail-body .effect-intro p:not(.eyebrow),.effect-intro .based{font-size:14px}
+ .effect-demo{padding-block:16px 12px}
+ .effect-audio .listen,.illustration>.listen{padding:14px 16px}
+ .listen small{margin-top:9px;font-size:12px}
+ .illustration button{font-size:13px;min-height:35px;padding:7px 10px}
+ .listen .transport{margin-bottom:12px}
+ .hint{font-size:14px}
+ .choices,.transport{gap:5px}
+ .effect-audio .choices button{padding-inline:7px}
+}
+@media(max-width:800px){
+ #detail{width:min(95vw,610px)}
+ .detail-body{padding:28px 20px 22px}
+ .detail-copy{padding-top:2px}
+ .detail-body .eyebrow{font-size:15px;margin-bottom:14px}
+ .detail-body .detail-copy h2{font-size:30px;margin-bottom:12px}
+ .detail-body .detail-copy p:not(.eyebrow){font-size:15px;margin-top:8px}
+ .illustration{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+ .illustration .listen{margin:0;width:100%}
+ .illustration>p:not(.eyebrow){font-size:15px;margin:0}
+ .illustration>.listen{order:1}
+ .illustration:has(.effect-picker) .effect-audio{order:1}
+ .illustration:has(.effect-picker) .detail-visual img{max-width:400px;margin:auto}
+ .illustration:has(.effect-picker){gap:10px}
+ .illustration:has(.effect-picker) .detail-visual figcaption{font-size:11px;margin-top:6px}
+ .illustration:has(.effect-picker) .effect-demo{padding-top:6px;padding-bottom:0}
+ .illustration .effect-nav{order:2}
+ .illustration .detail-visual figcaption{margin-top:8px;font-size:12px}
+ .effect-demo{padding:4px 0}
+ .effect-audio .listen{padding:14px}
+ .detail-body:has(.effect-picker){padding:28px 16px 22px}
+ .effect-audio .transport{margin-bottom:12px}
+ .effect-audio .listen small{margin-top:9px}
+ .illustration .effect-intro .reference{width:23%}
+ .illustration .effect-intro h3{font-size:22px}
+ .illustration .effect-intro .based{margin:2px 0}
+ .detail-body .effect-intro p:not(.eyebrow){margin-top:3px}
+}
 @media(max-width:600px){
- .detail-body:has(.effect-picker){padding:48px 16px 24px}
  .listen{padding:16px}
  .illustration button{font-size:13px;padding:8px 11px}
  .choices,.color-samples,.effect-picker{gap:6px}
@@ -45,4 +118,31 @@
  .variants [aria-label="Decay"]:has(button:nth-child(4)) button{flex:1 1 45%}
  .effect-picker button,.variants .choices:first-child:has(button:nth-child(5)):not(:has(button:nth-child(6))) button{flex:1 1 29%}
  .effect-picker button{padding-inline:4px}
+}
+#comparison{width:min(94vw,920px);padding:clamp(18px,3.5vw,46px)}
+#comparison .close{top:0;margin:0 0 -36px}
+#comparison h2{font-size:clamp(26px,3.2vw,40px);padding-right:40px;margin:4px 0 22px}
+#comparison table{width:100%;border-spacing:0;table-layout:fixed;text-align:left;line-height:1.36}
+#comparison th{font-size:clamp(17px,2vw,23px);letter-spacing:-.03em}
+#comparison small{font-weight:450;font-size:.74em}
+#comparison th:last-child,#comparison a{color:var(--bright)}
+#comparison :is(th,td){vertical-align:top;padding:12px 0}
+#comparison :is(th,td):first-child{width:44%;padding-right:clamp(14px,3vw,32px)}
+#comparison td{border-top:1px solid #38383b;font-size:clamp(14px,1.45vw,16px);color:#bcbcc1}
+#comparison strong{font-weight:600}
+#comparison .compare-images td{padding-top:0;border:0}
+#comparison img{width:100%;max-width:min(36vw,36vh,300px);border-radius:9px}
+#comparison a{display:inline-block;margin-top:10px;font-size:14px}
+@media(min-width:801px) and (max-height:890px){
+ #comparison{padding:22px 34px}
+ #comparison h2{font-size:32px;margin:0 0 12px}
+ #comparison :is(th,td){padding-block:8px}
+ #comparison img{max-width:29vh}
+ #comparison a{margin-top:6px}
+}
+@media(max-width:600px){
+ #comparison :is(th,td):first-child{width:46%}
+ #comparison small{display:block}
+ #comparison :is(th,td){padding-block:10px}
+ #comparison img{height:auto;border-radius:6px}
 }

@@ -77,10 +77,19 @@
 
   <section class="features" id="recursos" aria-labelledby="features-title">
     <div class="wrap">
-      <div class="section-row"><h2 id="features-title">O que muda na pedaleira.</h2><button class="text-link" data-open="sons">Ouvir os efeitos <svg><use href="#next"/></svg></button></div>
+      <div class="section-row"><h2 id="features-title">O que muda na pedaleira.</h2>
+        <div class="feature-actions">
+          <button class="text-link" data-open="sons">Ouvir os efeitos <svg><use href="#next"/></svg></button>
+          <div class="feature-arrows">
+            <button class="circle" aria-label="Destaques anteriores" aria-controls="highlights" disabled><svg><use href="#next"/></svg></button>
+            <button class="circle" aria-label="Mais destaques" aria-controls="highlights"><svg><use href="#next"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="feature-track" id="highlights" role="group" aria-label="Destaques do firmware" aria-roledescription="carrossel">
       <div class="grid">
         <button class="tile macro" data-feature="cenas">
-          <img loading="lazy" src="/controles.webp" width="1728" height="1120" alt="">
+          <img src="/controles.webp" width="1728" height="1120" alt="" draggable="false" fetchpriority="low">
           <span class="stat">6 cenas</span><span class="label">Da base ao solo no mesmo preset.</span>
         </button>
         <button class="tile" data-feature="cadeia">
@@ -97,7 +106,43 @@
           <span class="stat">A+C</span><span class="label">Experimente o atalho para trocar de modo no palco.</span>
         </button>
       </div>
-      <p class="note">OpenM2 Signature · P-013H. Toque em um destaque para saber mais.</p>
+      <div class="grid">
+        <button class="tile macro eq-macro" data-feature="global">
+          <svg class="eq-lines" aria-hidden="true" viewBox="0 0 780 310" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="eq-area" x2="0" y2="1"><stop stop-color="#f6b05b" stop-opacity=".32"/><stop offset="1" stop-color="#e99f41" stop-opacity="0"/></linearGradient>
+              <pattern id="eq-grid" width="65" height="50" patternUnits="userSpaceOnUse"><path d="M65 0H0V50" stroke="#ffffff" stroke-opacity=".11" stroke-width="1"/></pattern>
+            </defs>
+            <path fill="url(#eq-grid)" stroke="none" d="M0 0H780V310H0Z"/>
+            <path d="M-8 168Q118 3 225 81T430 110T647 96Q752 132 790 27" stroke="#909399" stroke-dasharray="6 6"/>
+            <path d="M-8 59C95 18 131 154 248 154S412 43 511 43S638 160 787 110V310H-8Z" fill="url(#eq-area)" stroke="none"/>
+            <path d="M-8 59C95 18 131 154 248 154S412 43 511 43S638 160 787 110" stroke="#f4b56d" stroke-width="3"/>
+            <g fill="#f4b56d" stroke="#231b14" stroke-width="3"><circle cx="248" cy="154" r="10"/><circle cx="511" cy="43" r="10"/></g>
+          </svg>
+          <span class="stat">EQ Global A/B</span><span class="label">Dois ajustes para a saída. Troque até com o pé.</span>
+        </button>
+        <button class="tile" data-feature="timbres">
+          <svg class="motif" viewBox="0 0 84 56" aria-hidden="true"><path d="M18 5h48M11 14h62"/><rect x="5" y="23" width="74" height="29" rx="7"/><path d="M22 34v7m10-10v13m10-16v19m10-16v13m10-10v7"/></svg>
+          <span class="stat">64 timbres</span><span class="label">Explore os ajustes prontos de cinco efeitos.</span>
+        </button>
+        <button class="tile" data-feature="variacoes">
+          <svg class="motif" viewBox="0 0 84 56" aria-hidden="true"><path d="M6 39a19 19 0 1 1 33 0M45 39a19 19 0 1 1 33 0M22 29l-7-8m46 8 9-4"/><circle cx="22" cy="29" r="2"/><circle cx="61" cy="29" r="2"/></svg>
+          <span class="stat">Timbre por cena</span><span class="label">Mude o caráter do delay sem trocar de efeito.</span>
+        </button>
+        <button class="tile" data-feature="copiar">
+          <svg class="motif" viewBox="0 0 84 56" aria-hidden="true"><rect x="31" y="16" width="39" height="36" rx="7"/><path d="M22 40h-2a7 7 0 0 1-7-7V11a7 7 0 0 1 7-7h25a7 7 0 0 1 7 7M43 34h15m-7-7v14"/></svg>
+          <span class="stat">Copiar cena</span><span class="label">Parta da base e prepare o solo em poucos passos.</span>
+        </button>
+        <button class="tile" data-feature="recall">
+          <svg class="motif" viewBox="0 0 84 56" aria-hidden="true"><path d="M20 22a23 23 0 1 1 1 17M20 7v15h15M43 15v14l10 6"/></svg>
+          <span class="stat">Recall</span><span class="label">Escolha o que acontece ao sair de uma cena.</span>
+        </button>
+      </div>
+      </div>
+      <div class="feature-footer">
+        <button class="text-link" id="compare-firmware">Comparar com a original <svg class="more"><use href="#add"/></svg></button>
+        <div class="feature-dots" role="group" aria-label="Páginas de destaques"></div>
+      </div>
     </div>
   </section>
 
@@ -155,6 +200,23 @@
     <div class="legal"><span>OpenM2 é um projeto independente, sem vínculo oficial com a Sonicake.</span><a href="#inicio">Voltar ao topo ↑</a></div>
   </div>
 </footer>
+<dialog id="comparison" aria-labelledby="compare-title">
+  <button class="circle close" aria-label="Fechar"><svg><use href="#add"/></svg></button>
+  <h2 id="compare-title">O que você ganha.</h2>
+  <table>
+    <thead><tr><th scope="col">Original <small>V1.3.0</small></th><th scope="col">OpenM2 <small>Signature</small></th></tr></thead>
+    <tbody>
+      <tr class="compare-images"><td><img loading="lazy" src="/cards/original.png" alt="Tela principal da Matribox II original" width="480" height="272"></td><td><img loading="lazy" src="/lcd/preset.png" alt="Tela principal da Signature com a cadeia e os nomes dos efeitos" width="480" height="272"></td></tr>
+      <tr><td>198 posições para salvar presets.</td><td><strong>Até seis cenas por preset.</strong> Varie o timbre da base ao solo sem ocupar outra das 198 posições.</td></tr>
+      <tr><td>Segure C para alternar entre Preset e Stomp.</td><td><strong>Escolha os modos com A+C.</strong> Inclua Cenas na sequência e segure C para alternar.</td></tr>
+      <tr><td>Blocos dedicados a modulação, delay e reverb.</td><td><strong>Efeito em dobro.</strong> Use dois chorus, dois delays ou dois reverbs em FX1 e FX2.</td></tr>
+      <tr><td>Chorus-E, Warm e Room, entre outros efeitos.</td><td><strong>Mais cinco efeitos com 64 timbres.</strong> Explore Multi Chorus, Pattern Trem, DIG, BigSky e Room4.</td></tr>
+      <tr><td>Visor com os ícones dos blocos.</td><td><strong>Nomes dos efeitos na cadeia.</strong> Escolha a cor da interface e dê uma cor a cada cena.</td></tr>
+      <tr><td>Um ajuste de EQ Global para a saída.</td><td><strong>Dois bancos, A e B.</strong> Escolha EXP e alterne com a ponta do pedal de expressão.</td></tr>
+    </tbody>
+  </table>
+  <a href="https://cdn.shopify.com/s/files/1/0100/1950/4185/files/Matribox_II_Online_Manual_EN_Firmware_V1.3.0.pdf?v=1780542623" target="_blank" rel="noopener noreferrer">Manual da Matribox II · Sonicake ↗</a>
+</dialog>
 <dialog id="detail" aria-labelledby="detail-title"><button class="circle close" aria-label="Fechar"><svg><use href="#add"/></svg></button><div class="detail-body"></div></dialog>
 <dialog id="lightbox" aria-label="Captura ampliada"><button class="circle close" aria-label="Fechar"><svg><use href="#add"/></svg></button><div class="zoom-scroll"><button class="zoom-image" aria-label="Alternar zoom"><img alt=""></button></div></dialog>
 <dialog id="viewer" aria-labelledby="model-title">

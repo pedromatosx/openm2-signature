@@ -114,18 +114,30 @@ document.fonts.ready.then(measure)
 
 import { illustrate } from './details.js'
 import './details.css'
+import { highlights } from './highlights.js'
+highlights($('.features'),reduce)
 
 const features={
- cenas:['Um preset. Seis cenas.','Dê o play e passe de Ambiente para Base. O delay DIG continua ligado. O que muda é a duração, a quantidade e o volume dos ecos.'],
+ cenas:['Um preset. Seis cenas.','No original, você escolhe entre Preset e Stomp. Com o modo Cenas, um preset ganha seis versões. Dê o play e compare os ecos do mesmo DIG em Ambiente e Base.'],
  cadeia:['O mesmo efeito, duas vezes.','Escolha uma modulação, um delay ou um reverb. Veja como repetir o mesmo efeito em FX1 e FX2 e ajustar cada um separadamente.'],
  sons:['Ouça os novos efeitos.'],
  cores:['Sua cor no palco.','Compare o visor original com a Signature. Veja a cadeia na ordem do sinal e identifique cada efeito pelo nome. Escolha um dos oito temas ou crie uma cor nos ajustes globais.'],
- controle:['A+C escolhe os modos.','Aperte A e C juntos para escolher quais modos usar. Depois, segure C para alternar entre eles. Experimente deixar só Preset e Cenas para passar de uma música a outra e variar o som de cada trecho.'],
+ controle:['A+C escolhe os modos.','Aperte A e C juntos para escolher quais modos usar. Segure C para passar de um para outro. Experimente deixar só Preset e Cenas.'],
+ global:['Dois bancos de EQ Global.','A Matribox II já tem EQ Global. Na Signature, você guarda duas curvas e alterna entre elas sem mexer nos presets.','Em Troca, escolha EXP. Pressione a ponta do pedal de expressão integrado (EXP 1) para mudar de banco.'],
+ timbres:['64 timbres prontos.','Os cinco novos efeitos vêm com regulagens prontas. Escolha um efeito e veja no visor um exemplo do banco. Depois, ajuste ao seu gosto.'],
+ variacoes:['Dois sons do mesmo delay.','Experimente outra regulagem do DIG só na Cena 2. O som do preset continua igual nas cenas que seguem a base.'],
+ copiar:['Da base para o solo.','No menu Cenas, copie o som da Cena 1 para a Cena 2. Depois, aumente o volume e o delay só na segunda.'],
+ recall:['Ao voltar à cena.','Imagine que você aumentou o delay durante o solo. O Recall define o que acontece com essa mudança quando você sai da cena sem salvar.'],
  biblioteca:['Explore o catálogo.','Escolha um bloco no Studio e procure o modelo que combina com o seu som.','O catálogo desta edição reúne 401 modelos. As opções variam conforme o bloco.'],
  equalizacao:['Dois bancos de EQ Global.','Prepare uma curva para tocar em casa e outra para o palco. Ao trocar de banco, você ajusta a saída da pedaleira sem editar cada preset.','No Studio, abra Dispositivo e escolha EQ Global. Dê o play aqui e compare os dois exemplos.'],
  presets:['198 posições para seus presets.','Organize seus sons em 66 bancos de três posições.','No Studio, selecione um banco e escolha A, B ou C para começar.']
 }
 const info=$('#detail'), box=$('#lightbox'), viewer=$('#viewer')
+$('#compare-firmware').onclick=()=>{
+  const dialog=$('#comparison')
+  dialog.showModal()
+  dialog.scrollTop=0
+}
 all('dialog').forEach(d=>{
   $('.close',d).onclick=()=>d.close()
   d.addEventListener('click',e=>{if(e.target===d) {
@@ -138,26 +150,37 @@ all('[data-feature]').forEach(btn=>{
   btn.onclick=()=>{
     const key=btn.dataset.feature
     const [heading,...paragraphs]=features[key]
-    const image='<div class="illustration"></div>'
     const app=btn.classList.contains('card')
-    $('.detail-body').innerHTML='<p class="eyebrow">OpenM2 '+(app?'Studio':'Firmware')+'</p><h2 id="detail-title">'+heading+'</h2>'+paragraphs.map(t=>'<p>'+t+'</p>').join('')+image+
-      '<button class="text-link">'+(app?'Ver no Studio':'Explorar o visor')+'<svg><use href="#next"/></svg></button>'
+    info.dataset.topic=key
+    const action=app||key==='global'?'Ver no Studio':key==='timbres'?'Ouvir os efeitos':'Explorar o visor'
+    $('.detail-body').innerHTML='<div class="detail-copy"><p class="eyebrow">OpenM2 '+(app?'Studio':'Firmware')+'</p><h2 id="detail-title">'+heading+'</h2>'+paragraphs.map(t=>'<p>'+t+'</p>').join('')+'</div>'+
+      '<div class="illustration"></div><button class="text-link">'+action+'<svg><use href="#next"/></svg></button>'
     illustrate($('.detail-body'),key)
     $('.detail-body > button').hidden=key==='sons'
     $('.detail-body > button').onclick=()=>{
+      if(key==='timbres'){
+        const effect=Number($('.illustration').dataset.effect)
+        $('[data-feature="sons"]').click()
+        const selected=all('.effect-picker button')[effect]
+        selected.click()
+        selected.focus({preventScroll:true})
+        return
+      }
       info.close()
-      if(app){showStudio(key==='equalizacao'?2:0,$('.illustration').dataset.bank);$('.gallery').scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'})}
-      else showModel(['cenas','cores','controle'].includes(key)?2:1)
+      if(app||key==='global'){
+        showStudio(key==='equalizacao'||key==='global'?2:0,$('.illustration').dataset.bank)
+        $('.gallery').scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'})
+      }else showModel(['cenas','cores','controle','variacoes','copiar','recall'].includes(key)?2:1)
     }
-    info.showModal()
+    if(!info.open)info.showModal()
     info.scrollTop=0
   }
 })
 all('[data-open]').forEach(btn=>btn.onclick=()=>$('[data-feature="'+btn.dataset.open+'"]').click())
 const studioViews=[
- ['studio-fx2.png','Editor.','Veja as seis cenas do preset e os controles do Skreamer em FX2.'],
- ['studio-warm.png','Delay.','Ajuste o tempo, o volume e as repetições do delay Warm.'],
- ['eq-global-b.png','EQ Global.','Alterne entre os bancos A e B e compare as duas curvas sobre o espectro da guitarra.']
+ ['studio-fx2.png','Editor.','Veja as seis cenas e ajuste o Skreamer em FX2.'],
+ ['studio-warm.png','Delay.','Ajuste o tempo, o volume e as repetições do Warm.'],
+ ['eq-global-b.png','EQ Global.','Compare as curvas A e B sobre o espectro da guitarra.']
 ]
 let current=0
 const photo=$('#studio-shot'), tabs=all('.gallery .tabs button')
@@ -176,6 +199,15 @@ tabs.forEach((e,i)=>e.onclick=()=>showStudio(i))
 $('.prev').onclick=()=>showStudio(current-1)
 $('.next').onclick=()=>showStudio(current+1)
 showStudio(0)
+new IntersectionObserver((entries,observer)=>{
+  if(!entries.some(e=>e.isIntersecting))return
+  observer.disconnect()
+  for(const [name] of studioViews.slice(1)){
+    const img=new Image()
+    img.src=asset(name)
+    img.decode().catch(()=>{})
+  }
+},{rootMargin:'400px'}).observe(gallery)
 const zoom=$('.zoom-image'), scrollArea=$('.zoom-scroll')
 $('.screen').onclick=()=>{
   $('img',zoom).classList.toggle('studio-window',current===0)
